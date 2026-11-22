@@ -287,12 +287,34 @@ export function usesAnthropicAdaptiveThinking(modelKey: unknown): boolean {
     return true;
 }
 
+/**
+ * Adaptive Claude models that accept thinking.type=disabled. Fable / Mythos,
+ * Opus 5.5, and Sonnet 5.5 reject it with a 400.
+ */
+const ANTHROPIC_ADAPTIVE_DISABLE_MODELS = new Set([
+    'claude-opus-5',
+    'claude-opus-4-8',
+    'claude-opus-4-7',
+    'claude-opus-4-6',
+    'claude-sonnet-5',
+    'claude-sonnet-4-6',
+    'claude-haiku-5-5',
+]);
+
 function mapAnthropicManualBudget(normalized: number): number {
     return Math.max(1024, Math.round((normalized / 100) * ANTHROPIC_MANUAL_BUDGET_MAX));
 }
 
 function mapAnthropicEffort(normalized: number, modelKey: unknown): EffortPatch {
-    if (!usesAnthropicAdaptiveThinking(modelKey)) {
+    const adaptive = usesAnthropicAdaptiveThinking(modelKey);
+    if (normalized === 0) {
+        if (!adaptive) return { thinking: { type: 'disabled' } };
+        if (ANTHROPIC_ADAPTIVE_DISABLE_MODELS.has(String(modelKey))) {
+            return { thinking: { type: 'disabled' }, output_config: { effort: 'low' } };
+        }
+    }
+
+    if (!adaptive) {
         return {
             thinking: {
                 type: 'enabled',
@@ -479,9 +501,11 @@ export function applyUnifiedEffort(
         if (patch.thinking.type === 'adaptive') {
             delete (options.thinking as Record<string, unknown>).budget_tokens;
         }
-        // DeepSeek non-thinking: do not send reasoning_effort
+        // Disabled thinking takes no reasoning_effort (DeepSeek), budget, or display.
         if (patch.thinking.type === 'disabled') {
             delete options.reasoning_effort;
+            delete (options.thinking as Record<string, unknown>).budget_tokens;
+            delete (options.thinking as Record<string, unknown>).display;
         }
     }
     if (patch.thinkingConfig) {
@@ -501,8 +525,10 @@ export function resolveNamedEffort(providerFamily: ProviderFamily | null | undef
     if (typeof name === 'string' && name !== 'adaptive') {
         for (let effort = 0; effort <= 100; effort++) {
             const patch = mapEffort(providerFamily, effort, modelKey);
-            const level = patch?.reasoning_effort ?? patch?.output_config?.effort
-                ?? patch?.thinkingConfig?.thinkingLevel ?? patch?.thinking?.type;
+            const level = patch?.thinking?.type === 'disabled'
+                ? 'disabled'
+                : patch?.reasoning_effort ?? patch?.output_config?.effort
+                    ?? patch?.thinkingConfig?.thinkingLevel ?? patch?.thinking?.type;
             if (level === name) return effort;
         }
     }

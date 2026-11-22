@@ -275,9 +275,54 @@ describe('Unified effort scale', () => {
             expect(mapEffort('anthropic', 100, 'claude-haiku-4-5-20251001')).to.deep.equal({
                 thinking: { type: 'enabled', budget_tokens: 16384 }
             });
-            expect(mapEffort('anthropic', 0, 'claude-sonnet-4-5-20250929')).to.deep.equal({
+            expect(mapEffort('anthropic', 1, 'claude-sonnet-4-5-20250929')).to.deep.equal({
                 thinking: { type: 'enabled', budget_tokens: 1024 }
             });
+        });
+
+        it('maps Anthropic effort 0 to disabled thinking where the model accepts it', () => {
+            for (const key of ['claude-haiku-5-5', 'claude-opus-5', 'claude-opus-4-8', 'claude-opus-4-7', 'claude-opus-4-6', 'claude-sonnet-5', 'claude-sonnet-4-6']) {
+                expect(mapEffort('anthropic', 0, key), key).to.deep.equal({
+                    thinking: { type: 'disabled' },
+                    output_config: { effort: 'low' }
+                });
+            }
+            expect(mapEffort('anthropic', 0, 'claude-sonnet-4-5-20250929')).to.deep.equal({
+                thinking: { type: 'disabled' }
+            });
+            expect(mapEffort('anthropic', 0, 'claude-haiku-4-5-20251001')).to.deep.equal({
+                thinking: { type: 'disabled' }
+            });
+            expect(mapEffort('anthropic', 1, 'claude-haiku-5-5')).to.deep.equal({
+                thinking: { type: 'adaptive', display: 'summarized' },
+                output_config: { effort: 'low' }
+            });
+        });
+
+        it('keeps Anthropic effort 0 adaptive where thinking cannot be disabled', () => {
+            for (const key of ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-fable-5-2', 'claude-fable-5']) {
+                expect(mapEffort('anthropic', 0, key), key).to.deep.equal({
+                    thinking: { type: 'adaptive', display: 'summarized' },
+                    output_config: { effort: 'low' }
+                });
+            }
+        });
+
+        it('resolves named Anthropic levels past disabled thinking', () => {
+            expect(resolveNamedEffort('anthropic', 'low', 'claude-haiku-5-5')).to.equal(1);
+            expect(resolveNamedEffort('anthropic', 'disabled', 'claude-haiku-5-5')).to.equal(0);
+            expect(resolveNamedEffort('anthropic', 'low', 'claude-opus-5-5')).to.equal(0);
+        });
+
+        it('drops thinking budget and display when effort 0 disables thinking', () => {
+            const options = applyUnifiedEffort(
+                { thinking: { type: 'enabled', budget_tokens: 2048, display: 'summarized' } },
+                { effort: 0 },
+                'anthropic',
+                'claude-haiku-5-5'
+            );
+            expect(options.thinking).to.deep.equal({ type: 'disabled' });
+            expect(options.output_config).to.deep.equal({ effort: 'low' });
         });
 
         it('maps Claude Haiku 5.5 to adaptive thinking + output_config.effort', () => {
