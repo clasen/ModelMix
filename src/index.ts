@@ -6,6 +6,7 @@ import Bottleneck from 'bottleneck';
 import path from 'path';
 import generateJsonSchema from './schema';
 import parseJsonResponse from './lib/parse-json-response';
+import parseFirstJsonValue from './lib/first-json-value';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { MCPToolsManager } from './mcp-tools';
@@ -779,7 +780,7 @@ export class ModelMix {
     async json<T = unknown>(
         schemaExample: T | T[] | null = null,
         schemaDescription: SchemaDescription = {},
-        { type = 'json_object', addExample = false, addSchema = true, addNote = false }: JsonMethodOptions = {},
+        { type = 'json_object', addExample = false, addSchema = true, addNote = false, repair = true }: JsonMethodOptions = {},
         signal?: AbortSignal
     ): Promise<T> {
         assertAbortSignal(signal);
@@ -825,7 +826,12 @@ export class ModelMix {
             parsed = parseJsonResponse(message as string);
         } catch (error) {
             if (!(error instanceof SyntaxError)) throw error;
-            parsed = JSON.parse(this._extractBlock(message as string));
+            try {
+                parsed = JSON.parse(this._extractBlock(message as string));
+            } catch (blockError) {
+                if (!repair || !(blockError instanceof SyntaxError)) throw blockError;
+                parsed = parseFirstJsonValue(message as string);
+            }
         }
         return (isArrayWrap ? (parsed as { out: T }).out : parsed) as T;
     }

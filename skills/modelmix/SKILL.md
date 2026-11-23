@@ -277,7 +277,7 @@ const result = await ModelMix.new()
     );
 ```
 
-`json()` signature: `json(schemaExample, schemaDescription?, { addSchema, addExample, addNote }?)`
+`json()` signature: `json(schemaExample, schemaDescription?, { addSchema, addExample, addNote, repair }?)`. `repair` (default `true`) parses the first complete JSON value when the model adds text or a second object after it; pass `false` to reject those responses.
 
 #### Enhanced descriptors
 

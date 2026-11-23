@@ -30,17 +30,45 @@ describe('JSON Schema and Structured Output Tests', () => {
             });
         }
 
-        for (const message of ['{"ok":true} explanation```', '{"ok":true}{"other":true}```', '{"ok"":true}```']) {
-            it(`rejects invalid content even with a closing delimiter: ${message}`, async () => {
+        async function parseFailure(message, options) {
+            const mix = ModelMix.new();
+            sinon.stub(mix, 'execute').resolves({ message });
+            try {
+                await mix.json(null, {}, options);
+            } catch (error) {
+                return error;
+            }
+            return null;
+        }
+
+        for (const message of [
+            '{"ok":true} explanation```',
+            '{"ok":true}{"other":true}```',
+            '{"ok":true}\n{"ok":false}',
+            '{"ok":true}\n}',
+            'Here it is:\n{"ok":true}\nHope it helps.',
+        ]) {
+            it(`repairs by default to the first complete JSON value: ${JSON.stringify(message)}`, async () => {
                 const mix = ModelMix.new();
                 sinon.stub(mix, 'execute').resolves({ message });
-                let failure;
-                try {
-                    await mix.json();
-                } catch (error) {
-                    failure = error;
-                }
-                expect(failure).to.be.instanceOf(SyntaxError);
+                expect(await mix.json()).to.deep.equal({ ok: true });
+            });
+
+            it(`rejects trailing or leading content with repair off: ${JSON.stringify(message)}`, async () => {
+                expect(await parseFailure(message, { repair: false })).to.be.instanceOf(SyntaxError);
+            });
+        }
+
+        it('ignores braces and fences inside strings while repairing', async () => {
+            const value = { text: 'a } and ``` and \\" quote {' };
+            const mix = ModelMix.new();
+            sinon.stub(mix, 'execute').resolves({ message: JSON.stringify(value) + ' trailing' });
+            expect(await mix.json()).to.deep.equal(value);
+        });
+
+        for (const message of ['{"ok"":true}```', '{"ok":true', 'no json here']) {
+            it(`rejects content without a valid JSON value: ${JSON.stringify(message)}`, async () => {
+                expect(await parseFailure(message)).to.be.instanceOf(SyntaxError);
             });
         }
     });

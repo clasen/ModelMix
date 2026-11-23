@@ -779,6 +779,7 @@ Internally, the array is wrapped as `{ out: [...] }` so the model receives a pro
 | `addSchema` | `true` | Include the generated JSON schema in the system prompt |
 | `addExample` | `false` | Include the example object in the system prompt |
 | `addNote` | `false` | Add a note about JSON escaping to prevent parsing errors |
+| `repair` | `true` | If the response is not valid JSON, parse the first complete object or array and ignore text before or after it |
 
 ```javascript
 // Include the example and the escaping note
@@ -1253,7 +1254,7 @@ new ModelMix(args = { options: {}, config: {} })
 - `json(schemaExample, descriptions = {}, options = {}, signal?)`: Forces the model to return a response in a specific JSON format.
   - `schemaExample`: Example of the JSON structure to be returned. Top-level arrays are auto-wrapped for better LLM compatibility.
   - `descriptions`: Descriptions for each field — can be strings or descriptor objects with `{ description, required, enum, default }`.
-  - `options`: `{ addSchema: true, addExample: false, addNote: false }`
+  - `options`: `{ addSchema: true, addExample: false, addNote: false, repair: true }`
   - Returns a Promise that resolves to the structured JSON response
   - Example:
     ```javascript

@@ -304,6 +304,8 @@ export interface JsonMethodOptions {
     addExample?: boolean;
     addSchema?: boolean;
     addNote?: boolean;
+    /** Fall back to the first complete JSON value when the response has extra text around it. */
+    repair?: boolean;
 }
 
 export interface BlockOptions {
