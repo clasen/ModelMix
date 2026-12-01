@@ -1228,6 +1228,8 @@ new ModelMix(args = { options: {}, config: {} })
 - `addTextFromFile(filePath, config = { role: "user", cache? })`: Adds a text message from a file.
 - `addImage(filePath, config = { role: "user", cache? })`: Adds an image message from a file path.
 - `addImageFromUrl(url, config = { role: "user", cache? })`: Adds an image message from URL.
+- `addAudio(filePath, config = { role: "user" })`: Adds an audio message from a file path.
+- `addAudioFromBuffer(buffer, config = { role: "user" })`: Adds an audio message from a Buffer. Google models take any audio format they support as inline data; OpenAI-compatible chat completions (OpenAI `gpt-audio`, OpenRouter) take WAV or MP3 as `input_audio`. The OpenAI Responses API rejects audio input, so attach audio models with `attach('gpt-audio-1.5', new MixOpenAI())`. `node demo/music.js` grades several audio models on music clips.
 - `assign(keyValues)`: Assigns EJS data for messages and system prompts.
 - `assignKey(key, value)`: Assigns one EJS data value.
 - `assignKeyFromFile(key, filePath)`: Renders an EJS file through `include` and assigns its output to one key.

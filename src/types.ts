@@ -127,7 +127,16 @@ export interface ImageContentPart {
     cache_control?: AnthropicCacheControl;
 }
 
-export type ContentPart = TextContentPart | ImageContentPart | Record<string, unknown>;
+export interface AudioContentPart {
+    type: 'audio';
+    source: {
+        type: 'base64' | 'file' | 'buffer' | string;
+        media_type?: string;
+        data: string | Buffer;
+    };
+}
+
+export type ContentPart = TextContentPart | ImageContentPart | AudioContentPart | Record<string, unknown>;
 
 export interface ChatMessage {
     role: MessageRole;

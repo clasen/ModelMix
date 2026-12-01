@@ -65,6 +65,7 @@ import {
     MixGoogle
 } from './lib/providers';
 import type {
+    AudioContentPart,
     AttachedModel,
     BlockOptions,
     CacheBreakpoint,
@@ -706,6 +707,33 @@ export class ModelMix {
         return this._addImageSource(source, { role, cache });
     }
 
+    addAudioFromBuffer(buffer: Buffer, { role = "user" }: Pick<RoleOptions, 'role'> = {}): this {
+        this.messages.push({ role, content: [{ type: "audio", source: { type: "buffer", data: buffer } }] });
+        return this;
+    }
+
+    addAudio(filePath: string, { role = "user" }: Pick<RoleOptions, 'role'> = {}): this {
+        if (!fs.existsSync(path.resolve(filePath))) {
+            throw new Error(`Audio file not found: ${filePath}`);
+        }
+        this.messages.push({ role, content: [{ type: "audio", source: { type: "file", data: filePath } }] });
+        return this;
+    }
+
+    /** @internal */
+    async _prepareAudio(content: AudioContentPart): Promise<AudioContentPart> {
+        if (content.source.type === 'base64') return content;
+        const buffer = content.source.type === 'file'
+            ? this.readFile(content.source.data as string, { encoding: null }) as Buffer
+            : content.source.data as Buffer;
+        const { fileTypeFromBuffer } = await import('file-type');
+        const detectedType = await fileTypeFromBuffer(buffer);
+        if (!detectedType || !detectedType.mime.startsWith('audio/')) {
+            throw new Error('Invalid audio - unable to detect a valid audio format');
+        }
+        return { type: 'audio', source: { type: 'base64', media_type: detectedType.mime, data: buffer.toString('base64') } };
+    }
+
     async processImages(signal?: AbortSignal): Promise<void> {
         assertAbortSignal(signal);
         const preparedContent: Array<{ message: ChatMessage; content: ContentPart[] }> = [];
@@ -714,6 +742,11 @@ export class ModelMix {
             const nextContent: ContentPart[] = [];
 
             for (const part of message.content) {
+                if ((part as AudioContentPart).type === 'audio') {
+                    nextContent.push(await this._prepareAudio(part as AudioContentPart));
+                    throwIfAborted(signal);
+                    continue;
+                }
                 const content = part as ImageContentPart;
                 if (content.type !== 'image' || content.source.type === 'base64') {
                     nextContent.push(part);

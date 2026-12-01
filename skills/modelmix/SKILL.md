@@ -469,6 +469,18 @@ const description = await model.message();
 
 All image methods accept an optional second argument `{ role }` (default `"user"`).
 
+### Add audio
+
+```javascript
+const model = ModelMix.new().gemini38flash();
+model.addAudio('./clip.wav');            // from file
+model.addAudioFromBuffer(audioBuffer);   // from Buffer
+model.addText('Is this track in a major or a minor key?');
+const answer = await model.message();
+```
+
+Google models receive the clip as inline data. OpenAI-compatible chat completions receive `input_audio` and accept WAV or MP3 only, so attach audio models explicitly: `.attach('gpt-audio-1.5', new MixOpenAI())` or `.attach('qwen/qwen3.8-omni-flash', new MixOpenRouter())`. The OpenAI Responses API (the `gpt5x`/`gpt6x` shortcuts) rejects audio input.
+
 ### EJS templates
 
 ```javascript
@@ -683,6 +695,8 @@ Flags set on `ModelMix.new({ mix })` override a shortcut's defaults. A `mix` pas
 | `.addImage(path, {role?, cache?})` | `this` | Add image from file |
 | `.addImageFromUrl(url, {role?, cache?})` | `this` | Add image from URL or data URI |
 | `.addImageFromBuffer(buffer, {role?, cache?})` | `this` | Add image from Buffer |
+| `.addAudio(path, {role?})` | `this` | Add audio from file |
+| `.addAudioFromBuffer(buffer, {role?})` | `this` | Add audio from Buffer |
 | `.assign({})` | `this` | Assign EJS template data |
 | `.assignKey(key, value)` | `this` | Assign one EJS template-data value |
 | `.assignKeyFromFile(key, path)` | `this` | Assign the rendered output of an EJS file to one key |

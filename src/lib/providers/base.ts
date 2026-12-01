@@ -58,6 +58,20 @@ interface StatusError extends Error {
     details?: unknown;
 }
 
+const INPUT_AUDIO_FORMATS: Record<string, string> = {
+    'audio/wav': 'wav',
+    'audio/x-wav': 'wav',
+    'audio/mpeg': 'mp3',
+    'audio/mp3': 'mp3'
+};
+
+/** The `input_audio` payload of the OpenAI-compatible APIs, which accept WAV and MP3 only. */
+export function toInputAudio(source: ProviderJson): { data: string; format: string } {
+    const format = INPUT_AUDIO_FORMATS[source.media_type];
+    if (!format) throw new TypeError(`Audio input must be WAV or MP3 for this provider, not ${source.media_type}.`);
+    return { data: source.data, format };
+}
+
 export class MixCustom {
     static family: ProviderFamily | null = null;
     declare static apiKeyEnv?: string;
@@ -466,6 +480,9 @@ export class MixOpenAI extends MixCustom {
                                     url: `data:${media_type};base64,${data}`
                                 }
                             };
+                        }
+                        if (content && content.type === 'audio') {
+                            return { type: 'input_audio', input_audio: toInputAudio(content.source) };
                         }
                         return stripContentCacheMetadata(content);
                     })

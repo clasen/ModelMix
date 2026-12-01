@@ -18,6 +18,7 @@ import {
     MixCustom,
     MixModeration,
     MixOpenAI,
+    toInputAudio,
     type ProviderConfig,
     type ProviderJson
 } from './base';
@@ -272,6 +273,10 @@ export class MixOpenAIResponses extends MixOpenAI {
                             throw new TypeError('Responses images must be processed to base64 or use a URL source.');
                         }
                         content.push({ type: 'input_image', image_url: imageUrl, ...breakpoint });
+                        continue;
+                    }
+                    if (item.type === 'audio' && item.source) {
+                        content.push({ type: 'input_audio', input_audio: toInputAudio(item.source) });
                         continue;
                     }
                     if (item.type === 'image_url' && typeof item.image_url?.url === 'string') {

@@ -112,7 +112,7 @@ export class MixGoogle extends MixCustom {
                         return { text: content.text };
                     }
 
-                    if (content.type === 'image') {
+                    if (content.type === 'image' || content.type === 'audio') {
                         return {
                             inline_data: {
                                 mime_type: content.source.media_type,
