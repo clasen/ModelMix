@@ -119,6 +119,8 @@ export const MODEL_SHORTCUTS: Record<string, ModelShortcutSpec> = {
     grok46: { provider: MixGrok, key: 'grok-4.6' },
     grok43: { provider: MixGrok, key: 'grok-4.3' },
 
+    ergo10: { provider: MixOpenRouter, key: 'amazon/ergo-1.0' },
+
     museGlimmer30b: {
         defaultMix: { fireworks: true },
         routes: {

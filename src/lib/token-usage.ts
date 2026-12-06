@@ -137,6 +137,8 @@ const MODEL_PRICING: Record<string, ModelPricing> = {
     'grok-4.20-0309': { input: 1.25, output: 2.50 },
     'grok-4.20-0309-reasoning': { input: 1.25, output: 2.50 },
     'grok-4.20-0309-non-reasoning': { input: 1.25, output: 2.50 },
+    // Amazon
+    'amazon/ergo-1.0': { input: 1.00, output: 3.00 },
     // Muse
     'meta/muse-glimmer-30b': { input: 0.35, cachedInput: 0.04, output: 1.50 },
     'accounts/fireworks/models/muse-glimmer-30b': { input: 0.35, cachedInput: 0.04, output: 1.50 },

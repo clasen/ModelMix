@@ -70,6 +70,7 @@ const OPENAI_MODEL_LEVELS: Record<string, string[]> = {
     'meta/muse-glimmer-30b': ['low', 'medium', 'high'],
     'accounts/fireworks/models/muse-glimmer-30b': ['low', 'medium', 'high', 'xhigh'],
     'meta-models/Muse-Glimmer-30B': ['low', 'medium', 'high', 'xhigh'],
+    'amazon/ergo-1.0': ['low', 'medium', 'high'],
     'meta/muse-ember': ['minimal', 'low', 'medium', 'high', 'xhigh', 'max'],
     'meta/muse-wonder': ['minimal', 'low', 'medium', 'high', 'xhigh', 'max'],
     'meta/muse-spark-1.2': ['minimal', 'low', 'medium', 'high', 'xhigh'],

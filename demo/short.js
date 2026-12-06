@@ -35,6 +35,7 @@ const mmix = await ModelMix.new(setup)
     .museEmber10() // (fallback 24) OpenRouter meta/muse-ember
     .gemini4carbon() // (fallback 25) Google gemini-4-carbon
     .mimo26flash() // (fallback 26) OpenRouter xiaomi/mimo-v2.6-flash
+    .ergo10() // (fallback 27) OpenRouter amazon/ergo-1.0
     .addText("What's your name?");
 
 console.log(await mmix.message());

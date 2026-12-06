@@ -1903,6 +1903,9 @@ export interface ModelMix {
     grok46(args?: ModelAttachArgs): this;
     grok43(args?: ModelAttachArgs): this;
 
+    // Amazon
+    ergo10(args?: ModelAttachArgs): this;
+
     // Multi-provider
     museGlimmer30b(args?: ModelAttachArgs): this;
     museEmber10(args?: ModelAttachArgs): this;

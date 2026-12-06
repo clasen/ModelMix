@@ -209,6 +209,7 @@ ModelMix provides convenient shorthand methods for quickly accessing different A
 | `grok47()` | Grok | grok-4.7 | — | — |
 | `grok46()` | Grok | grok-4.6 | [\$2.00][6] | [\$6.00][6] |
 | `grok43()` | Grok | grok-4.3 | [\$1.25][6] | [\$2.50][6] |
+| `ergo10()` | OpenRouter | amazon/ergo-1.0 | [\$1.00][35] | [\$3.00][35] |
 | `museGlimmer30b()` | Fireworks | models/muse-glimmer-30b | [\$0.35][17] | [\$1.50][17] |
 | `museEmber10()` | OpenRouter | meta/muse-ember | [\$0.10][32] | [\$0.50][32] |
 | `museWonder10()` | OpenRouter | meta/muse-wonder | [\$4.00][31] | [\$20.00][31] |
@@ -255,6 +256,8 @@ Gemini 3.8 Flash, 3.7 Flash, and 3.6 Flash use Google's introductory standard pr
 `museWonder10()` uses Meta's Muse Wonder 1.0 through OpenRouter (`meta/muse-wonder`) and requires `OPENROUTER_API_KEY`. It always reasons and accepts `minimal` through `max`; cached input costs $0.20 per 1M tokens. Muse Wonder Full is not available through the API.
 
 `museEmber10()` uses Meta's Muse Ember 1.0 through OpenRouter (`meta/muse-ember`) and requires `OPENROUTER_API_KEY`. It is Meta's smallest and most efficient Muse model (1M context), always reasons, and accepts `minimal` through `max`; cached input costs $0.004 per 1M tokens.
+
+`ergo10()` uses Amazon's Ergo 1.0 through OpenRouter (`amazon/ergo-1.0`) and requires `OPENROUTER_API_KEY`. It is an open-weight Mixture-of-Experts reasoning model (1M context, 128K output, text only). Reasoning is always on and cannot be disabled; effort maps to `low`, `medium`, or `high`. Reasoning tokens share the output budget, so keep `max_tokens` at 2048 or more.
 
 `museGlimmer30b()` uses Fireworks by default. OpenRouter, NVIDIA NIM, and Together are available through `mix.openrouter`, `mix.nvidia`, and `mix.together`.
 
@@ -306,6 +309,7 @@ OpenRouter fallbacks are disabled globally by default and are appended only with
 [32]: https://openrouter.ai/meta/muse-ember "Muse Ember on OpenRouter"
 [33]: https://openrouter.ai/anthropic/claude-fable-5.2 "Claude Fable 5.2 on OpenRouter"
 [34]: https://openrouter.ai/xiaomi/mimo-v2.6-flash "MiMo V2.6 Flash on OpenRouter"
+[35]: https://openrouter.ai/amazon/ergo-1.0 "Amazon Ergo 1.0 on OpenRouter"
 
 `deepseekPro()` uses the pinned OpenRouter model `deepseek/deepseek-v4-pro-0813` and requires `OPENROUTER_API_KEY`. Use `chain('deepseekPro@100')` for maximum reasoning effort. Cost estimates use the listed base rates and $0.05808/M cached input tokens; actual rates may change, including provider and time-based pricing.
 
