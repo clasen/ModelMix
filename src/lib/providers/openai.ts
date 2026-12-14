@@ -15,6 +15,7 @@ import {
 } from '../abort-signal';
 import { rejectsAnthropicSamplingParams } from './anthropic';
 import {
+    assertUsableResponse,
     MixCustom,
     MixModeration,
     MixOpenAI,
@@ -177,6 +178,7 @@ export class MixOpenAIResponses extends MixOpenAI {
                 type: 'function',
                 function: { name: item.name, arguments: item.arguments }
             }));
+        assertUsableResponse(data, message, toolCalls);
         return {
             message,
             think: null,

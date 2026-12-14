@@ -3,8 +3,7 @@ import type { ToolCallback, ToolDefinition, ToolWithCallback } from './types';
 
 const log = lemonlog('ModelMix:MCP-Tools');
 
-export interface RegisteredTool {
-    name: string;
+export interface RegisteredTool extends ToolDefinition {
     description: string;
     inputSchema: Record<string, unknown>;
 }

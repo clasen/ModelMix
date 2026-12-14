@@ -51,6 +51,19 @@ function limitedModel(maxConcurrent = 1) {
 
 describe('Execution pipeline', () => {
     describe('tool rounds and the rate limiter', () => {
+        it('sends only the current definition after replacing a local tool', async () => {
+            const provider = new Answer();
+            const create = sinon.spy(provider, 'create');
+            const model = limitedModel().attach('fake', provider)
+                .addTool(TOOL, () => 'old')
+                .addTool({ ...TOOL, description: 'New' }, () => 'new')
+                .addText('Ping');
+            await model.message();
+            const sent = create.firstCall.args[0].options.tools.map(entry => entry.function.description);
+            expect(sent).to.deep.equal(['New']);
+            expect((await model.processToolCalls([toolCall()]))[0].content).to.equal('new');
+        });
+
         it('keeps rendered prompts across tool rounds and in history', async () => {
             const provider = new ToolThenAnswer();
             const calls = sinon.spy(provider, 'create');

@@ -6,6 +6,8 @@ const { Readable } = require('stream');
 const {
     MixCustom,
     MixGoogle,
+    MixLMStudio,
+    MixOllama,
     MixOpenAI,
     MixOpenAIResponses,
     MixOpenAIWebSocket,
@@ -14,6 +16,85 @@ const {
 } = require('../dist/index.js');
 
 describe('Provider Fallback Chain Tests', () => {
+    describe('Provider response regressions', () => {
+        it('round-trips native Ollama messages with system text and image parts', async () => {
+            const fetch = sinon.stub(global, 'fetch').resolves(Response.json({
+                message: { role: 'assistant', content: 'Hello' }, done: true
+            }));
+            const result = await ModelMix.new().attach('local', new MixOllama())
+                .setSystem('Be brief').addText('Describe').addImageFromUrl('data:image/png;base64,YWJj').raw();
+
+            const { messages } = JSON.parse(fetch.firstCall.args[1].body);
+            expect(messages[0]).to.include({ role: 'system', content: 'Be brief' });
+            expect(messages[1]).to.deep.equal({ role: 'user', content: 'Describe', images: ['YWJj'] });
+            expect(result.message).to.equal('Hello');
+            expect(result.response.done).to.equal(true);
+        });
+
+        for (const Provider of [MixCustom, MixLMStudio]) {
+            it(`reads text and thinking from multipart ${Provider.name} replies`, () => {
+                const content = [
+                    { type: 'text', text: '<think>plan</think>Hello ' },
+                    { type: 'text', text: 'world' }
+                ];
+                const result = new Provider().processResponse({ data: { choices: [{ message: { content } }] } });
+                expect(result).to.include({ message: 'Hello world', think: 'plan' });
+            });
+        }
+
+        for (const [Provider, empty] of [
+            [MixGoogle, { candidates: [] }],
+            [MixOpenAIResponses, { status: 'completed', output: [] }]
+        ]) {
+            it(`falls back after an empty ${Provider.name} response`, async () => {
+                const fetch = sinon.stub(global, 'fetch');
+                fetch.onFirstCall().resolves(Response.json(empty));
+                fetch.onSecondCall().resolves(Response.json({ choices: [{ message: { content: 'backup' } }] }));
+                const model = ModelMix.new().attach('first', new Provider()).lmstudio('backup').addText('Hi');
+                expect(await model.message()).to.equal('backup');
+                expect(fetch.callCount).to.equal(2);
+            });
+        }
+
+        it('rejects streamed tool calls cut off by the output limit', async () => {
+            const call = { index: 0, id: 'a', type: 'function', function: { name: 'run', arguments: '{}' } };
+            const events = [
+                { delta: { tool_calls: [call] } },
+                { delta: {}, finish_reason: 'length' }
+            ];
+            const data = Readable.from(events.map(choice => 'data: ' + JSON.stringify({ choices: [choice] }) + '\n\n'));
+            const failure = await new MixCustom().processStream({ data }).then(() => null, error => error);
+            expect(failure).to.include({ statusCode: 502 });
+        });
+
+        it('executes interleaved streamed tool calls and resumes with their matching IDs', async () => {
+            const stream = (deltas, finish) => {
+                const events = deltas.map(delta => ({ delta }));
+                events.push({ delta: {}, finish_reason: finish });
+                return new Response(events.map(event => 'data: ' + JSON.stringify({ choices: [event] }) + '\n\n').join('') + 'data: [DONE]\n\n');
+            };
+            const fetch = sinon.stub(global, 'fetch');
+            fetch.onFirstCall().resolves(stream([
+                { tool_calls: [
+                    { index: 0, id: 'a', type: 'function', function: { name: 'double', arguments: '{"n":' } },
+                    { index: 1, id: 'b', type: 'function', function: { name: 'double', arguments: '{"n":' } }
+                ] },
+                { tool_calls: [{ index: 1, function: { arguments: '9}' } }] },
+                { tool_calls: [{ index: 0, function: { arguments: '4}' } }] }
+            ], 'tool_calls'));
+            fetch.onSecondCall().resolves(stream([{ content: 'Done' }], 'stop'));
+            const model = ModelMix.new({ config: { bottleneck: { minTime: 0 } } }).lmstudio()
+                .addTool({ name: 'double', description: 'Double', inputSchema: { type: 'object' } }, ({ n }) => n * 2)
+                .addText('Double both numbers');
+            const text = [];
+            const result = await model.stream(({ delta }) => text.push(delta));
+
+            expect(result.message).to.equal('Done');
+            expect(text.join('')).to.equal('Done');
+            const { messages } = JSON.parse(fetch.secondCall.args[1].body);
+            expect(messages.slice(-2).map(m => [m.tool_call_id, m.content])).to.deep.equal([['a', '8'], ['b', '18']]);
+        });
+    });
 
     describe('Interrupted provider responses', () => {
         it('preserves plain text HTTP error details', async () => {

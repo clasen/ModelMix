@@ -11,7 +11,7 @@ import {
     throwIfAborted,
     validateProviderExecution
 } from '../abort-signal';
-import { MixCustom, type ProviderConfig, type ProviderJson } from './base';
+import { assertUsableResponse, MixCustom, type ProviderConfig, type ProviderJson } from './base';
 import type {
     ChatMessage,
     CreateArgs,
@@ -151,11 +151,9 @@ export class MixGoogle extends MixCustom {
 
         const generationConfig: ProviderJson = {
             maxOutputTokens: payloadOptions.max_tokens,
-        }
-
-        if (payloadOptions.top_p) {
-            generationConfig.topP = payloadOptions.top_p;
-        }
+            temperature: payloadOptions.temperature,
+            topP: payloadOptions.top_p
+        };
 
         // Thinking / effort (from unified config.effort or native options)
         if (payloadOptions.thinkingConfig) {
@@ -217,10 +215,14 @@ export class MixGoogle extends MixCustom {
     }
 
     processResponse(response: { data: unknown }): ModelMixResult {
+        MixCustom.assertResponse(response.data);
+        const message = MixGoogle.extractMessage(response.data);
+        const toolCalls = MixGoogle.extractToolCalls(response.data);
+        assertUsableResponse(response.data, message, toolCalls);
         return {
-            message: MixGoogle.extractMessage(response.data),
+            message,
             think: null,
-            toolCalls: MixGoogle.extractToolCalls(response.data),
+            toolCalls,
             tokens: MixGoogle.extractTokens(response.data),
             response: response.data
         }

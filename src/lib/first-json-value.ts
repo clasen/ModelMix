@@ -1,17 +1,20 @@
 /**
  * Parse the first complete JSON object or array in `text`, ignoring any prose before it
  * and anything after it (a second object, an explanation, a stray closing brace).
- * Throws a SyntaxError when no balanced value is found or the value itself is invalid.
+ * Skip balanced non-JSON prose such as bracketed labels.
  */
 function parseFirstJsonValue(text: string): unknown {
-    const start = text.search(/[{[]/);
-    if (start === -1) throw new SyntaxError('No JSON object or array found in response');
+    let start = -1;
     let depth = 0;
     let inString = false;
     let escaped = false;
-    for (let i = start; i < text.length; i++) {
+    for (let i = 0; i < text.length; i++) {
         const char = text[i];
-        if (inString) {
+        if (depth === 0) {
+            if (char !== '{' && char !== '[') continue;
+            start = i;
+            depth++;
+        } else if (inString) {
             if (escaped) escaped = false;
             else if (char === '\\') escaped = true;
             else if (char === '"') inString = false;
@@ -21,10 +24,16 @@ function parseFirstJsonValue(text: string): unknown {
             depth++;
         } else if (char === '}' || char === ']') {
             depth--;
-            if (depth === 0) return JSON.parse(text.slice(start, i + 1));
+            if (depth === 0) {
+                try {
+                    return JSON.parse(text.slice(start, i + 1));
+                } catch (error) {
+                    if (!(error instanceof SyntaxError)) throw error;
+                }
+            }
         }
     }
-    throw new SyntaxError('Unterminated JSON value in response');
+    throw new SyntaxError(depth ? 'Unterminated JSON value in response' : 'No valid JSON object or array found in response');
 }
 
 export = parseFirstJsonValue;

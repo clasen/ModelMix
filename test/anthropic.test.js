@@ -3,6 +3,17 @@ const nock = require('nock');
 const { ModelMix, MixAnthropic, MixOpenRouter } = require('../dist/index.js');
 
 describe('Anthropic Model Registration Tests', () => {
+    it('joins all Anthropic text blocks without losing JSON fragments', () => {
+        const content = [
+            { type: 'text', text: '{"value":' },
+            { type: 'thinking', thinking: 'Checking' },
+            { type: 'text', text: '42}' }
+        ];
+        const result = new MixAnthropic().processResponse({ data: { content, stop_reason: 'end_turn' } });
+        expect(JSON.parse(result.message)).to.deep.equal({ value: 42 });
+        expect(result.assistantMessage.content).to.deep.equal(content);
+    });
+
     it('should register Claude Fable 5.2 through Anthropic with an optional OpenRouter route', () => {
         const native = ModelMix.new().fable52();
         const both = ModelMix.new().fable52({ mix: { openrouter: true } });

@@ -5,6 +5,17 @@ const { MixGoogle, ModelMix } = require('../dist/index');
 describe('Google message and JSON contracts', () => {
     afterEach(() => sinon.restore());
 
+    for (const temperature of [0, 0.4]) {
+        it(`forwards Gemini temperature ${temperature} and zero top_p`, async () => {
+            const fetch = sinon.stub(global, 'fetch').resolves(Response.json({
+                candidates: [{ content: { parts: [{ text: 'OK' }] } }]
+            }));
+            await ModelMix.new({ options: { temperature, top_p: 0 } }).gemini38flash().addText('Hi').message();
+            const { generationConfig } = JSON.parse(fetch.firstCall.args[1].body);
+            expect(generationConfig).to.include({ temperature, topP: 0 });
+        });
+    }
+
     it('converts string user and assistant messages without changing their inputs', () => {
         const messages = [
             { role: 'user', content: 'Request' },

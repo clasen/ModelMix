@@ -11,6 +11,20 @@ describe('Image Processing and Multimodal Support Tests', () => {
     });
 
     describe('Image Data Handling', () => {
+        for (const [status, type] of [[404, 'text/plain'], [200, 'text/html'], [200, 'image/png']]) {
+            it(`rejects invalid remote image data (${status} ${type}) before provider execution`, async () => {
+                const fetch = sinon.stub(global, 'fetch').resolves(new Response('<html>Missing image</html>', {
+                    status, headers: { 'content-type': type }
+                }));
+                const request = ModelMix.new().lmstudio().addText('Describe').addImageFromUrl('https://example.test/pic');
+                const failure = await request.message().then(() => null, error => error);
+                expect(fetch.callCount).to.equal(1);
+                if (status === 404) expect(failure.statusCode).to.equal(404);
+                else expect(failure.message).to.match(/invalid image/i);
+                expect(request.messages[1].content[0].source.type).to.equal('url');
+            });
+        }
+
         let model;
 
         const max_history = 2;

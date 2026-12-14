@@ -58,6 +58,20 @@ interface StatusError extends Error {
     details?: unknown;
 }
 
+/** @internal */
+export function messageText(content: unknown): string {
+    if (typeof content === 'string') return content.trim();
+    if (!Array.isArray(content)) return '';
+    return content.filter(part => typeof part?.text === 'string').map(part => part.text).join('').trim();
+}
+
+/** @internal */
+export function assertUsableResponse(data: unknown, message: string | undefined, toolCalls: ToolCall[]): void {
+    if (!message?.trim() && !toolCalls.length) {
+        throw MixCustom.responseError(data, 'Provider returned no text or tool calls without completing a usable response.');
+    }
+}
+
 const INPUT_AUDIO_FORMATS: Record<string, string> = {
     'audio/wav': 'wav',
     'audio/x-wav': 'wav',
@@ -213,6 +227,7 @@ export class MixCustom {
             let buffer = '';
             let completed = false;
             let chatCompletion = false;
+            const calls = new Map<number, { id: string; name: string; args: string }>();
             let usage = {};
             let usageMetadata: unknown;
 
@@ -236,7 +251,21 @@ export class MixCustom {
                         const data = JSON.parse(jsonStr);
                         MixCustom.assertResponse(data);
                         chatCompletion ||= Array.isArray(data.choices);
-                        completed ||= Boolean(data.choices?.[0]?.finish_reason);
+                        const choice = data.choices?.[0];
+                        completed ||= Boolean(choice?.finish_reason);
+                        for (const part of choice?.delta?.tool_calls ?? []) {
+                            const call = calls.get(part.index) ?? { id: '', name: '', args: '' };
+                            call.id += part.id ?? '';
+                            call.name += part.function?.name ?? '';
+                            call.args += part.function?.arguments ?? '';
+                            calls.set(part.index, call);
+                        }
+                        if (choice?.finish_reason === 'tool_calls' && !calls.size) {
+                            throw MixCustom.responseError(data, 'Provider stream ended without the requested tool calls.');
+                        }
+                        if (calls.size && (choice?.finish_reason === 'length' || choice?.finish_reason === 'content_filter')) {
+                            throw MixCustom.responseError(data, 'Provider stream stopped before completing its tool calls.');
+                        }
                         raw.push(data);
                         usage = { ...usage, ...data.message?.usage, ...data.usage };
                         if (data.usageMetadata) usageMetadata = data.usageMetadata;
@@ -258,10 +287,22 @@ export class MixCustom {
                     reject(MixCustom.responseError(raw.at(-1), 'Provider stream ended without completing.'));
                     return;
                 }
+                const toolCalls: ToolCall[] = [];
+                for (const [, call] of [...calls].sort(([a], [b]) => a - b)) {
+                    if (!call.id || !call.name) {
+                        reject(MixCustom.responseError(raw.at(-1), 'Provider stream returned an incomplete tool call.'));
+                        return;
+                    }
+                    toolCalls.push({
+                        id: call.id,
+                        type: 'function',
+                        function: { name: call.name, arguments: call.args }
+                    });
+                }
                 resolve({
                     response: raw,
                     message: message.trim(),
-                    toolCalls: [],
+                    toolCalls,
                     think: null,
                     tokens: (this.constructor as typeof MixCustom).extractTokens({ usage, usageMetadata })
                 });
@@ -307,22 +348,15 @@ export class MixCustom {
             throw new Error('OpenAI response was blocked by content_filter.');
         }
 
-        let message = '';
-        if (typeof messageObj.content === 'string') {
-            message = messageObj.content.trim();
-        } else if (Array.isArray(messageObj.content)) {
+        if (Array.isArray(messageObj.content)) {
             const refusalPart = messageObj.content.find((part: ProviderJson) => part?.type === 'refusal' || (typeof part?.refusal === 'string' && part.refusal.trim().length > 0));
             if (refusalPart) {
                 const refusalText = typeof refusalPart.refusal === 'string' ? refusalPart.refusal : 'No refusal text provided.';
                 throw new Error(`OpenAI model refused to process this request: ${refusalText}`);
             }
-            message = messageObj.content
-                .filter((part: ProviderJson) => typeof part?.text === 'string')
-                .map((part: ProviderJson) => part.text)
-                .join('')
-                .trim();
         }
 
+        const message = messageText(messageObj.content);
         const endTagIndex = message.indexOf('</think>');
         if (message.startsWith('<think>') && endTagIndex !== -1) {
             return message.substring(endTagIndex + 8).trim();
@@ -339,7 +373,7 @@ export class MixCustom {
             return payload.choices[0].message.reasoning;
         }
 
-        const message = payload.choices[0].message?.content?.trim() || '';
+        const message = messageText(payload.choices[0].message?.content);
         const endTagIndex = message.indexOf('</think>');
         if (message.startsWith('<think>') && endTagIndex !== -1) {
             return message.substring(7, endTagIndex).trim();
@@ -380,9 +414,7 @@ export class MixCustom {
         const data = response.data as ProviderJson;
         const message = MixCustom.extractMessage(data);
         const toolCalls = MixCustom.extractToolCalls(data);
-        if (!message && toolCalls.length === 0 && data?.choices?.[0]?.finish_reason !== 'length') {
-            throw MixCustom.responseError(data, 'Provider returned no text or tool calls without completing a usable response.');
-        }
+        if (data?.choices?.[0]?.finish_reason !== 'length') assertUsableResponse(data, message, toolCalls);
         return {
             message,
             think: MixCustom.extractThink(data),

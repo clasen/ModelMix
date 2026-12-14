@@ -255,10 +255,8 @@ export class MixAnthropic extends MixCustom {
         const stopReason = payload?.stop_reason;
 
         // Anthropic can return text in different positions depending on thinking/tool blocks.
-        const textBlock = content.find(block => typeof block?.text === 'string' && block.text.trim().length > 0);
-        if (textBlock) {
-            return textBlock.text;
-        }
+        const text = content.filter(block => typeof block?.text === 'string').map(block => block.text).join('');
+        if (text.trim()) return text;
 
         // A tool_use turn can legitimately contain no text blocks.
         if (stopReason === 'tool_use') {

@@ -765,51 +765,30 @@ export class ModelMix {
                     continue;
                 }
 
-                try {
-                    let buffer!: Buffer;
-                    let mimeType: string | undefined;
-
-                    switch (content.source.type) {
-                        case 'url':
-                            const response = await fetchBinaryResponse(content.source.data as string, { signal });
-                            buffer = response.data;
-                            mimeType = response.headers['content-type'];
-                            break;
-
-                        case 'file':
-                            buffer = this.readFile(content.source.data as string, { encoding: null });
-                            break;
-
-                        case 'buffer':
-                            buffer = content.source.data as Buffer;
-                            break;
-                    }
-
-                    throwIfAborted(signal);
-
-                    // Detect mimeType if not provided
-                    if (!mimeType) {
-                        const { fileTypeFromBuffer } = await import('file-type');
-                        const detectedType = await fileTypeFromBuffer(buffer);
-                        if (!detectedType || !detectedType.mime.startsWith('image/')) {
-                            throw new Error(`Invalid image - unable to detect valid image format`);
-                        }
-                        mimeType = detectedType.mime;
-                    }
-
-                    nextContent.push({
-                        ...content,
-                        source: {
-                            type: "base64",
-                            media_type: mimeType,
-                            data: buffer.toString('base64')
-                        }
-                    });
-
-                } catch (error) {
-                    throwIfAborted(signal);
-                    console.error(`Error processing image:`, error);
+                let buffer: Buffer;
+                switch (content.source.type) {
+                    case 'url':
+                        buffer = (await fetchBinaryResponse(content.source.data as string, { signal })).data;
+                        break;
+                    case 'file':
+                        buffer = this.readFile(content.source.data as string, { encoding: null });
+                        break;
+                    case 'buffer':
+                        buffer = content.source.data as Buffer;
+                        break;
+                    default:
+                        throw new TypeError(`Unsupported image source: ${content.source.type}`);
                 }
+                throwIfAborted(signal);
+                const { fileTypeFromBuffer } = await import('file-type');
+                const detectedType = await fileTypeFromBuffer(buffer);
+                if (!detectedType?.mime.startsWith('image/')) {
+                    throw new Error('Invalid image - unable to detect valid image format');
+                }
+                nextContent.push({
+                    ...content,
+                    source: { type: 'base64', media_type: detectedType.mime, data: buffer.toString('base64') }
+                });
             }
             preparedContent.push({ message, content: nextContent });
         }
@@ -822,12 +801,14 @@ export class ModelMix {
         return raw.message as string;
     }
 
-    async json<T = unknown>(
-        schemaExample: T | T[] | null = null,
+    json<T>(schemaExample: T[], schemaDescription?: SchemaDescription, options?: JsonMethodOptions, signal?: AbortSignal): Promise<T[]>;
+    json<T = unknown>(schemaExample?: T | null, schemaDescription?: SchemaDescription, options?: JsonMethodOptions, signal?: AbortSignal): Promise<T>;
+    async json(
+        schemaExample: unknown = null,
         schemaDescription: SchemaDescription = {},
         { type = 'json_object', addExample = false, addSchema = true, addNote = false, repair = true }: JsonMethodOptions = {},
         signal?: AbortSignal
-    ): Promise<T> {
+    ): Promise<unknown> {
         assertAbortSignal(signal);
 
         let example: unknown = schemaExample;
@@ -868,17 +849,16 @@ export class ModelMix {
         const { message } = await this.execute({ options, config, systemSuffix, outputMode: 'json', signal });
         let parsed: unknown;
         try {
-            parsed = parseJsonResponse(message as string);
+            parsed = parseJsonResponse(message);
         } catch (error) {
-            if (!(error instanceof SyntaxError)) throw error;
-            try {
-                parsed = JSON.parse(this._extractBlock(message as string));
-            } catch (blockError) {
-                if (!repair || !(blockError instanceof SyntaxError)) throw blockError;
-                parsed = parseFirstJsonValue(message as string);
-            }
+            if (!repair || !(error instanceof SyntaxError) || typeof message !== 'string') throw error;
+            parsed = parseFirstJsonValue(message);
         }
-        return (isArrayWrap ? (parsed as { out: T }).out : parsed) as T;
+        if (!isArrayWrap || Array.isArray(parsed)) return parsed;
+        if (!isPlainObject(parsed) || !Array.isArray(parsed.out)) {
+            throw new TypeError('Expected a JSON array or an object with an out array.');
+        }
+        return parsed.out;
     }
 
     /** @internal */
@@ -1810,15 +1790,7 @@ export class ModelMix {
 
         this.mcpToolsManager.registerTool(toolDefinition, callback);
 
-        // Agregar la herramienta al sistema de tools para que sea incluida en las requests
-        if (!this.tools.local) {
-            this.tools.local = [];
-        }
-        this.tools.local.push({
-            name: toolDefinition.name,
-            description: toolDefinition.description,
-            inputSchema: toolDefinition.inputSchema
-        });
+        this.tools.local = this.mcpToolsManager.getToolsForMCP();
 
         return this;
     }
@@ -1835,7 +1807,7 @@ export class ModelMix {
 
         // Also remove from the tools system
         if (this.tools.local) {
-            this.tools.local = this.tools.local.filter(tool => tool.name !== toolName);
+            this.tools.local = this.mcpToolsManager.getToolsForMCP();
         }
 
         return this;
@@ -1846,7 +1818,7 @@ export class ModelMix {
         const mcpTools = Object.values(this.tools).flat();
 
         return {
-            local: localTools as ToolDefinition[],
+            local: localTools,
             mcp: mcpTools.filter(tool => !localTools.find(local => local.name === tool.name))
         };
     }

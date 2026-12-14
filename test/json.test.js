@@ -1,6 +1,8 @@
 const { expect } = require('chai');
 const sinon = require('sinon');
 const nock = require('nock');
+const { execFileSync } = require('node:child_process');
+const path = require('node:path');
 const { ModelMix } = require('../dist/index.js');
 const generateJsonSchema = require('../dist/schema.js');
 
@@ -18,6 +20,31 @@ describe('JSON Schema and Structured Output Tests', () => {
     });
 
     describe('JSON response formatting', () => {
+        it('infers top-level array results in a TypeScript consumer', () => {
+            const compiler = path.join(path.dirname(require.resolve('typescript/package.json')), 'bin/tsc');
+            execFileSync(process.execPath, [
+                compiler,
+                '--ignoreConfig', '--noEmit', '--strict', '--skipLibCheck', '--module', 'nodenext',
+                '--target', 'es2023', path.join(__dirname, 'fixtures/json-types.ts')
+            ]);
+        });
+
+        it('accepts a direct array for an array example', async () => {
+            const mix = ModelMix.new();
+            sinon.stub(mix, 'execute').resolves({ message: '[{"name":"Ada"}]' });
+            expect(await mix.json([{ name: '' }])).to.deep.equal([{ name: 'Ada' }]);
+        });
+
+        it('rejects missing or malformed array wrappers', async () => {
+            for (const message of ['{}', '{"out":"oops"}', 'null']) {
+                const mix = ModelMix.new();
+                sinon.stub(mix, 'execute').resolves({ message });
+                const failure = await mix.json([0]).then(() => null, error => error);
+                expect(failure).to.be.instanceOf(TypeError);
+                expect(failure.message).to.include('array');
+            }
+        });
+
         for (const suffix of ['', '```', '\n```\n']) {
             it(`preserves embedded Markdown with trailing delimiter ${JSON.stringify(suffix)}`, async () => {
                 const value = { text: 'Use ```text\ncontent\n``` here.' };
@@ -42,6 +69,8 @@ describe('JSON Schema and Structured Output Tests', () => {
         }
 
         for (const message of [
+            '[Note] {"ok":true}',
+            '{"ok":true} extra ```json\n{"ok":false}\n```',
             '{"ok":true} explanation```',
             '{"ok":true}{"other":true}```',
             '{"ok":true}\n{"ok":false}',

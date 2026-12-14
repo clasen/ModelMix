@@ -3,7 +3,8 @@ import {
     GROK420_NON_REASONING
 } from '../../effort';
 import { resolveProviderApiKey } from '../provider-api-key';
-import { MixCustom, MixOpenAI, type ProviderConfig, type ProviderJson } from './base';
+import { normalizeTokenUsage } from '../token-usage';
+import { assertUsableResponse, messageText, MixCustom, MixOpenAI, type ProviderConfig, type ProviderJson } from './base';
 import type {
     ChatMessage,
     CreateArgs,
@@ -136,7 +137,22 @@ export class MixOllama extends MixCustom {
     }
 
     extractMessage(data: unknown): string {
-        return (data as ProviderJson).message.content.trim();
+        return messageText((data as ProviderJson).message?.content);
+    }
+
+    processResponse(response: { data: unknown }): ModelMixResult {
+        const data = response.data as ProviderJson;
+        MixCustom.assertResponse(data);
+        const message = this.extractMessage(data);
+        const toolCalls = data.message?.tool_calls || [];
+        assertUsableResponse(data, message, toolCalls);
+        return {
+            message,
+            think: data.message.thinking ?? null,
+            toolCalls,
+            tokens: normalizeTokenUsage({ input: data.prompt_eval_count, output: data.eval_count }),
+            response: data
+        };
     }
 
     convertMessages(messages: ChatMessage[], config?: ModelMixConfig): ChatMessage[] {
@@ -144,10 +160,11 @@ export class MixOllama extends MixCustom {
     }
 
     static convertMessages(messages: ChatMessage[], config?: ModelMixConfig): ChatMessage[] {
-        const content = (config as ModelMixConfig).system;
-        messages = [{ role: 'system', content }, ...messages || []];
+        if (config?.system) messages = [{ role: 'system', content: config.system }, ...messages];
 
         return messages.map(entry => {
+            if (entry.tool_calls) return { ...entry, content: entry.content ?? '' };
+            if (typeof entry.content === 'string') return { ...entry };
             let content = '';
             let images: unknown[] = [];
 
@@ -237,7 +254,7 @@ export class MixLMStudio extends MixCustom {
     }
 
     static extractThink(data: unknown): string | null {
-        const message = (data as ProviderJson).choices[0].message?.content?.trim() || '';
+        const message = messageText((data as ProviderJson).choices[0].message?.content);
 
         // Check for LMStudio special tags
         const startTag = '<|channel|>analysis<|message|>';
@@ -257,7 +274,7 @@ export class MixLMStudio extends MixCustom {
     }
 
     static extractMessage(data: unknown): string | undefined {
-        const message = (data as ProviderJson).choices[0].message?.content?.trim() || '';
+        const message = messageText((data as ProviderJson).choices[0].message?.content);
 
         // Check for LMStudio special tags and extract final message
         const endTag = '<|end|><|start|>assistant<|channel|>final<|message|>';
