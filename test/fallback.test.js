@@ -2,6 +2,7 @@ const { expect } = require('chai');
 const sinon = require('sinon');
 const nock = require('nock');
 const { EventEmitter } = require('events');
+const { Readable } = require('stream');
 const {
     MixCustom,
     MixGoogle,
@@ -15,6 +16,23 @@ const {
 describe('Provider Fallback Chain Tests', () => {
 
     describe('Interrupted provider responses', () => {
+        it('preserves plain text HTTP error details', async () => {
+            sinon.stub(global, 'fetch').resolves(new Response('Busy', { status: 503 }));
+            const provider = new MixCustom({ config: { url: 'https://example.test' } });
+            const failure = await provider.create().then(() => null, error => error);
+            expect(failure).to.include({ statusCode: 503, details: 'Busy' });
+        });
+
+        it('decodes UTF-8 characters split across stream chunks', async () => {
+            const event = Buffer.from('data: {"choices":[{"delta":{"content":"mañana"},"finish_reason":"stop"}]}\n\n');
+            const split = event.indexOf('ñ') + 1;
+            const data = Readable.from([event.subarray(0, split), event.subarray(split)]);
+            const deltas = [];
+            const result = await new MixCustom().processStream({ data }, ({ delta }) => deltas.push(delta));
+            expect(deltas.join('')).to.equal('mañana');
+            expect(result.message).to.equal('mañana');
+        });
+
         const timeout = {
             id: 'generation-timeout',
             provider: 'Novita',
@@ -662,6 +680,19 @@ describe('Provider Fallback Chain Tests', () => {
     });
 
     describe('Retry Opt-In Before Fallback', () => {
+        it('sends identical messages on retries after provider conversion', async () => {
+            const fetch = sinon.stub(global, 'fetch');
+            fetch.onFirstCall().resolves(new Response('Busy', { status: 503 }));
+            fetch.onSecondCall().resolves(Response.json({ choices: [{ message: { content: 'OK' } }] }));
+            const model = ModelMix.new({
+                config: { retry: { enabled: true, retries: 1, baseDelayMs: 0 } }
+            }).lmstudio().addText('Hello');
+
+            expect(await model.message()).to.equal('OK');
+            const [first, second] = fetch.args.map(([, request]) => JSON.parse(request.body));
+            expect(second.messages).to.deep.equal(first.messages);
+        });
+
         it('should keep immediate fallback when retry is disabled', async () => {
             const model = ModelMix.new({
                 config: { debug: false, retry: { enabled: false } }

@@ -216,8 +216,8 @@ export class MixCustom {
             let usage = {};
             let usageMetadata: unknown;
 
-            response.data.on('data', (chunk: Buffer | string) => {
-                buffer += chunk.toString();
+            response.data.setEncoding('utf8').on('data', (chunk: string) => {
+                buffer += chunk;
 
                 let boundary;
                 while ((boundary = buffer.indexOf('\n')) !== -1) {

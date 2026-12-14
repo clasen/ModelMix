@@ -39,14 +39,12 @@ function sanitizeUrl(url: string): string {
 }
 
 async function parseResponseBody(response: Response): Promise<unknown> {
+    const text = await response.text().catch(() => null);
+    if (!text) return null;
     try {
-        return await response.json();
+        return JSON.parse(text);
     } catch {
-        try {
-            return await response.text();
-        } catch {
-            return null;
-        }
+        return text;
     }
 }
 

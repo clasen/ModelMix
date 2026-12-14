@@ -1,5 +1,6 @@
 import fs from 'fs';
 import { randomUUID } from 'crypto';
+import { isDeepStrictEqual } from 'node:util';
 import * as ejs from 'ejs';
 import lemonlog from 'lemonlog';
 import Bottleneck from 'bottleneck';
@@ -111,7 +112,7 @@ const DEFAULT_MAX_TOOL_ROUNDS = 25;
 const DEFAULT_MIX = { openrouter: false, together: false, lambda: false };
 
 type TemplateRenderContext = ReturnType<typeof createTemplateRenderContext>;
-type PluginRequest = PluginExecutionContext['request'];
+type PluginRequest = PluginExecutionContext['request'] & { initialSystem: string };
 
 interface TemplateSource {
     source: unknown;
@@ -214,6 +215,17 @@ function getErrorStatusCode(error: unknown): number | null {
         response?: { status?: number; statusCode?: number };
     } | null | undefined;
     return candidate?.statusCode ?? candidate?.response?.status ?? candidate?.response?.statusCode ?? null;
+}
+
+// Plugins see a copy of the instance defaults. Only request overrides and edits outrank provider settings.
+function pluginOverrides<T extends object>(defaults: T, explicit: T, request: T): Partial<T> {
+    const overrides: Partial<T> = {};
+    for (const key of Object.keys(request) as (keyof T)[]) {
+        if (Object.hasOwn(explicit, key) || !isDeepStrictEqual(request[key], defaults[key])) {
+            overrides[key] = request[key];
+        }
+    }
+    return overrides;
 }
 
 function clonePluginValue<T>(value: T, seen: WeakMap<object, unknown> = new WeakMap()): T {
@@ -1174,8 +1186,9 @@ export class ModelMix {
         const preparedMessages = await this.prepareMessages(templateContext, signal);
         this._requirePreparedMessages(preparedMessages);
 
-        const request: PluginRequest = {
-            system: this._renderSystem(config, {}, systemSuffix, templateContext),
+        const initialSystem = this._renderSystem(config, {}, systemSuffix, templateContext);
+        const request: PluginExecutionContext['request'] = {
+            system: initialSystem,
             messages: clonePluginValue(preparedMessages),
             tools: [],
             options: clonePluginValue({ ...this.options, ...options }),
@@ -1192,9 +1205,18 @@ export class ModelMix {
         const dispatch = async (index: number): Promise<ModelMixResult> => {
             if (index === this.plugins.length) {
                 providerInvoked = true;
+                const overrides = pluginOverrides(this.options, options, request.options);
+                if (request.tools.length && Object.hasOwn(request.options, 'tools')) {
+                    overrides.tools = request.options.tools;
+                }
                 return this._executeProviderChain({
                     ...execution,
-                    pluginRequest: request,
+                    options: overrides,
+                    config: {
+                        ...pluginOverrides(this.config, config, request.config),
+                        retry: pluginOverrides(this.config.retry || {}, config.retry || {}, request.config.retry || {})
+                    },
+                    pluginRequest: { ...request, initialSystem },
                     executionMetadata: metadata
                 });
             }
@@ -1250,12 +1272,11 @@ export class ModelMix {
         } : this.tools;
         const toolOptions = provider.getOptionsTools(tools);
         const currentOptions: ModelMixOptions = {
-            ...this.options,
+            ...(pluginRequest?.options || this.options),
             messages: preparedMessages,
             ...provider.options,
             ...toolOptions,
             ...options,
-            ...(pluginRequest?.options || {}),
             model: currentModel.key
         };
         if (pluginRequest?.tools.length && currentOptions.tools !== toolOptions.tools) {
@@ -1276,27 +1297,18 @@ export class ModelMix {
                 }
             }
         }
-        const currentConfig: ModelMixConfig = pluginRequest
-            ? {
-                ...provider.config,
-                ...pluginRequest.config,
-                retry: {
-                    ...(provider.config?.retry || {}),
-                    ...(pluginRequest.config.retry || {})
-                }
+        const currentConfig: ModelMixConfig = {
+            ...finalConfig,
+            ...provider.config,
+            ...config,
+            retry: {
+                ...finalConfig.retry,
+                ...provider.config.retry,
+                ...config.retry
             }
-            : {
-                ...finalConfig,
-                ...provider.config,
-                ...config,
-                retry: {
-                    ...(finalConfig.retry || {}),
-                    ...(provider.config?.retry || {}),
-                    ...(config.retry || {})
-                }
-            };
+        };
 
-        currentConfig.system = pluginRequest
+        currentConfig.system = pluginRequest && pluginRequest.system !== pluginRequest.initialSystem
             ? pluginRequest.system
             : this._renderSystem(config, provider.config, systemSuffix, templateContext);
         assertNoStoredSignal(currentOptions, 'options');
@@ -1344,7 +1356,7 @@ export class ModelMix {
             try {
                 throwIfAborted(signal);
                 const result = await runWithStreamCallback(onStream, () => provider.create({
-                    options: currentOptions,
+                    options: { ...currentOptions },
                     config: currentConfig,
                     signal
                 }));
@@ -1395,7 +1407,7 @@ export class ModelMix {
     ): Promise<PluginRequest | null> {
         const toolMessages = pluginRequest
             ? clonePluginValue(pluginRequest.messages)
-            : clonePluginValue(this.messages);
+            : [...this.messages];
         if (result.assistantMessage) {
             toolMessages.push(result.assistantMessage);
         } else if (result.message) {
@@ -1680,7 +1692,7 @@ export class ModelMix {
             // Handle different tool call formats more robustly
             let toolName: string | undefined;
             let toolArgs: unknown;
-            let toolId: string | undefined;
+            const toolId = toolCall?.id;
 
             try {
                 if (toolCall.function) {
@@ -1689,12 +1701,10 @@ export class ModelMix {
                     toolArgs = typeof toolCall.function.arguments === 'string'
                         ? JSON.parse(toolCall.function.arguments)
                         : toolCall.function.arguments;
-                    toolId = toolCall.id;
                 } else if (toolCall.name) {
                     // Formato directo (posible formato alternativo)
                     toolName = toolCall.name;
                     toolArgs = toolCall.input || toolCall.arguments || {};
-                    toolId = toolCall.id;
                 } else {
                     log.error('Unknown tool call format:\n', toolCall);
                     continue;

@@ -11,6 +11,26 @@ function createProvider(handler = async () => ({ message: 'provider', toolCalls:
 }
 
 describe('ModelMix plugins', () => {
+    it('preserves each provider configuration through a pass-through plugin', async () => {
+        const requests = [];
+        const model = ModelMix.new().use({ name: 'noop', execute: (_context, next) => next() });
+        for (const [name, temperature, max_tokens] of [['first', 0.2, 64], ['second', 0.4, 128]]) {
+            const provider = new MixCustom({
+                config: { system: name + ' <%= city %>', retry: { retries: 1 } },
+                options: { temperature, max_tokens }
+            });
+            provider.create = async ({ options, config }) => {
+                requests.push([config.system, options.temperature, options.max_tokens, config.retry.retries]);
+                if (name === 'first') throw new Error('Try the next provider');
+                return { message: 'done' };
+            };
+            model.attach(name, provider);
+        }
+
+        await model.assign({ city: 'Rosario' }).addText('Hello').message();
+        expect(requests).to.deep.equal([['first Rosario', 0.2, 64, 1], ['second Rosario', 0.4, 128, 1]]);
+    });
+
     it('runs a native Responses skill loop including reasoning and parallel tool outputs', async () => {
         const requests = [];
         const output = [
@@ -177,6 +197,8 @@ describe('ModelMix plugins', () => {
             providerRequest = request;
             return { message: 'done', toolCalls: [] };
         });
+        provider.config.system = 'provider system';
+        provider.options.temperature = 0.5;
         const events = [];
         const model = ModelMix.new()
             .attach('custom', provider)

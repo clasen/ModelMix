@@ -1,4 +1,5 @@
 const { expect } = require('chai');
+const sinon = require('sinon');
 const { ModelMix, MixCustom } = require('../dist/index.js');
 
 const TOOL = {
@@ -50,6 +51,34 @@ function limitedModel(maxConcurrent = 1) {
 
 describe('Execution pipeline', () => {
     describe('tool rounds and the rate limiter', () => {
+        it('keeps rendered prompts across tool rounds and in history', async () => {
+            const provider = new ToolThenAnswer();
+            const calls = sinon.spy(provider, 'create');
+            const model = ModelMix.new({ config: { max_history: -1, bottleneck: { minTime: 0 } } })
+                .attach('fake', provider)
+                .addTool(TOOL, () => 'pong')
+                .assign({ city: 'Rosario' })
+                .addText('Hello <%= city %>');
+
+            await model.message();
+            const prompts = calls.args.map(([{ options }]) => options.messages[0].content[0].text);
+            expect(prompts).to.deep.equal(['Hello Rosario', 'Hello Rosario']);
+            expect(model.messages[0].content[0].text).to.equal('Hello Rosario');
+        });
+
+        it('preserves the call ID when tool arguments contain invalid JSON', async () => {
+            const call = toolCall('call_42');
+            call.function.arguments = '{';
+            const log = sinon.stub(console, 'error');
+            try {
+                const [result] = await ModelMix.new().processToolCalls([call]);
+                expect(result.tool_call_id).to.equal(call.id);
+                expect(result.content).to.match(/^Error:/);
+            } finally {
+                log.restore();
+            }
+        });
+
         it('completes a tool round with maxConcurrent 1', async () => {
             const model = limitedModel(1)
                 .attach('fake', new ToolThenAnswer())
