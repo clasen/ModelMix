@@ -36,6 +36,13 @@ const carbon = await mmix.new().chain('gemini4carbon@high')
 
 console.log(carbon);
 
+console.log("\n" + '--------| gemini4neon() |--------');
+const neon = await mmix.new().gemini4neon()
+    .addText('In one sentence, why do cats knead blankets?')
+    .message();
+
+console.log(neon);
+
 // Using Gemini 3.7 Flash with custom config
 console.log("\n" + '--------| gemini37flash() with JSON response |--------');
 const pro = mmix.new().gemini37flash();

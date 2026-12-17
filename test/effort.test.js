@@ -372,6 +372,18 @@ describe('Unified effort scale', () => {
             expect(mapEffort('google', -1, 'gemini-3.8-flash')).to.equal(null);
         });
 
+        it('reserves maximum effort for Gemini 4 Neon xhigh and supports dynamic thinking', () => {
+            for (const [effort, thinkingLevel] of [[0, 'low'], [49, 'low'], [50, 'medium'], [75, 'high'], [99, 'high'], [100, 'xhigh']]) {
+                expect(mapEffort('google', effort, 'gemini-4-neon')).to.deep.equal({
+                    thinkingConfig: { thinkingLevel }
+                });
+            }
+            expect(mapEffort('google', -1, 'gemini-4-neon')).to.deep.equal({
+                thinkingConfig: { thinkingBudget: -1 }
+            });
+            expect(() => resolveNamedEffort('google', 'minimal', 'gemini-4-neon')).to.throw(/Invalid effort/);
+        });
+
         it('clamps Gemini 4 Argon to low, medium, and high without thinkingBudget', () => {
             expect(mapEffort('google', 0, 'gemini-4-argon')).to.deep.equal({
                 thinkingConfig: { thinkingLevel: 'low' }

@@ -1868,6 +1868,7 @@ export interface ModelMix {
     haiku45(args?: ModelAttachArgs): this;
 
     // Google
+    gemini4neon(args?: ModelAttachArgs): this;
     gemini4carbon(args?: ModelAttachArgs): this;
     gemini4argon(args?: ModelAttachArgs): this;
     gemini38flash(args?: ModelAttachArgs): this;

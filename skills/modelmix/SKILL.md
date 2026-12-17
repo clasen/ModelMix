@@ -205,7 +205,9 @@ Use `.effort(n)` (or `config.effort`) to enable Anthropic thinking — e.g. `.ef
 `fable52()` registers `claude-fable-5-2` through Anthropic by default. Pass `mix: { openrouter: true }` to append `anthropic/claude-fable-5.2` as its fallback. `fable51()` registers `claude-fable-5-1` through Anthropic by default. Pass `mix: { openrouter: true }` to append `anthropic/claude-fable-5.1` as its fallback.
 
 ### Google
-`gemini4carbon()` `gemini4argon()` `gemini38flash()` `gemini37flash()` `gemini36flash()` `gemini35flash()` `gemini35flashLite()` `gemini31flashLite()`
+`gemini4neon()` `gemini4carbon()` `gemini4argon()` `gemini38flash()` `gemini37flash()` `gemini36flash()` `gemini35flash()` `gemini35flashLite()` `gemini31flashLite()`
+
+Gemini 4 Neon defaults to `high`. Effort 0–49 maps to `low`, 50–74 to `medium`, 75–99 to `high`, and 100 to `xhigh`. Use `.chain('gemini4neon@xhigh')` for maximum reasoning or `-1` for dynamic thinking.
 
 ### Grok
 `grok47()` `grok46()` `grok43()`

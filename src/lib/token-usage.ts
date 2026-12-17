@@ -120,6 +120,7 @@ const MODEL_PRICING: Record<string, ModelPricing> = {
     'gemini-3.1-pro-preview': { input: 2.00, output: 12.00 },
     'gemini-3-pro-preview': { input: 2.00, output: 12.00 },
     'gemini-3-flash-preview': { input: 0.50, output: 3.00 },
+    'gemini-4-neon': { input: 3.00, cachedInput: 0.15, output: 15.00 },
     'gemini-4-carbon': { input: 2.00, cachedInput: 0.10, output: 10.00 },
     'gemini-4-argon': { input: 2.00, cachedInput: 0.10, output: 10.00 },
     'gemini-3.8-flash': { input: 0.75, cachedInput: 0.075, output: 3.75 },

@@ -129,6 +129,7 @@ const MINIMAX_BANDS: Band[] = [
 
 /** Exact model → supported Gemini thinkingLevel values */
 const GEMINI_MODEL_LEVELS: Record<string, string[]> = {
+    'gemini-4-neon': ['low', 'medium', 'high', 'xhigh'],
     'gemini-4-carbon': ['low', 'medium', 'high'],
     'gemini-4-argon': ['low', 'medium', 'high'],
     'gemini-3.8-flash': ['low', 'medium', 'high'],
@@ -458,8 +459,11 @@ export function mapEffort(providerFamily: ProviderFamily | null | undefined, eff
             const budget = Math.round((normalized / 100) * max);
             return { thinkingConfig: { thinkingBudget: budget } };
         }
-        const desired = levelFromBands(normalized, GEMINI_BANDS);
-        const level = pickNearestLevel(desired, GEMINI_LEVELS, supportedGeminiLevels(modelKey));
+        const supported = supportedGeminiLevels(modelKey);
+        const desired = normalized === 100 && supported.includes('xhigh')
+            ? 'xhigh'
+            : levelFromBands(normalized, GEMINI_BANDS);
+        const level = pickNearestLevel(desired, GEMINI_LEVELS, supported);
         return { thinkingConfig: { thinkingLevel: level } };
     }
 

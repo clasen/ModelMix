@@ -104,6 +104,7 @@ export const MODEL_SHORTCUTS: Record<string, ModelShortcutSpec> = {
     haiku55: { provider: MixAnthropic, key: 'claude-haiku-5-5' },
     haiku45: { provider: MixAnthropic, key: 'claude-haiku-4-5-20251001' },
 
+    gemini4neon: { provider: MixGoogle, key: 'gemini-4-neon' },
     gemini4carbon: { provider: MixGoogle, key: 'gemini-4-carbon' },
     gemini4argon: { provider: MixGoogle, key: 'gemini-4-argon' },
     gemini38flash: { provider: MixGoogle, key: 'gemini-3.8-flash' },

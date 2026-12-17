@@ -199,6 +199,7 @@ ModelMix provides convenient shorthand methods for quickly accessing different A
 | `sonnet5()` | Anthropic | claude-sonnet-5 | [\$3.00][2] | [\$15.00][2] |
 | `haiku55()` | Anthropic | claude-haiku-5-5 | [\$0.10][2] | [\$0.50][2] |
 | `haiku45()` | Anthropic | claude-haiku-4-5-20251001 | [\$1.00][2] | [\$5.00][2] |
+| `gemini4neon()` | Google | gemini-4-neon | [\$3.00][3] | [\$15.00][3] |
 | `gemini4carbon()` | Google | gemini-4-carbon | [\$2.00][3] | [\$10.00][3] |
 | `gemini4argon()` | Google | gemini-4-argon | [\$2.00][3] | [\$10.00][3] |
 | `gemini38flash()` | Google | gemini-3.8-flash | [\$0.75][3] | [\$3.75][3] |
@@ -247,6 +248,8 @@ ModelMix provides convenient shorthand methods for quickly accessing different A
 | `kimiK27Code()` | Together | Kimi-K2.7-Code | [\$0.95][7] | [\$4.00][7] |
 
 Gemini 3.8 Flash, 3.7 Flash, and 3.6 Flash use Google's introductory standard pricing through December 31, 2026; standard rates double on January 1, 2027.
+
+`gemini4neon()` uses [Gemini 4 Neon](https://aistudio.google.com/docs/models/gemini-4-neon) on the paid Gemini API tier. It defaults to `high` and supports `low`, `medium`, `high`, and `xhigh`. Use `.chain('gemini4neon@xhigh')` for maximum reasoning. Cached input costs $0.15 per 1M tokens. Thinking tokens count as output.
 
 `gemini4argon()` uses Google's `gemini-4-argon` (1M context). Its listed prices are Google's introductory rates through November 30, 2026 ($0.10 cached input per 1M tokens); from December 1, 2026 they double to $4.00 / $20.00. Gemini 4 Argon accepts only `low`, `medium` (native default), and `high` thinking levels and rejects `thinkingBudget`.
 
@@ -362,6 +365,7 @@ ModelMix.new().effort(-1).minimaxM3().addText('...').message();
 
 ### Provider-specific behavior
 
+- **Gemini 4 Neon** maps 0–49 to `low`, 50–74 to `medium`, 75–99 to `high`, and 100 to `xhigh`. Use `-1` for dynamic `thinkingBudget`.
 - **Gemini:** Gemini 3+ uses bands 0–24 / 25–49 / 50–74 / 75–100. Gemini 4 Carbon, 4 Argon, 3.8 Flash, and 3.7 Flash clamp these bands to `low` / `low` / `medium` / `high`; `-1` leaves the native `medium` default of Argon, 3.8 Flash, and 3.7 Flash unchanged and sends dynamic `thinkingBudget: -1` to Carbon. Gemini 2.5 maps 0–100 to `thinkingBudget`.
 - **GPT-6.3 Astra, GPT-6.2 Astra, and GPT-6.2 Sol:** use the same bands as Astra because they do not support `none`: 0–39 maps to `low`, 40–59 to `medium`, 60–79 to `high`, 80–99 to `xhigh`, and 100 to `max`. [6.3 Astra model details](https://developers.openai.com/api/docs/models/gpt-6.3-astra), [6.2 Astra model details](https://developers.openai.com/api/docs/models/gpt-6.2-astra), [Sol model details](https://developers.openai.com/api/docs/models/gpt-6.2-sol). Cache reads cost $0.40 for both Astra models and $0.10 for Sol, and cache writes $10.00 and $2.50 per 1M tokens; requests over 272K input tokens apply 2× input/cache and 1.5× output rates.
 - **GPT-6 Astra:** 0–39 maps to `low`, 40–59 to `medium`, 60–79 to `high`, 80–99 to `xhigh`, and 100 to `max`. [Model details](https://developers.openai.com/api/docs/models/gpt-6-astra). Cache reads cost $1.00 and cache writes $12.50 per 1M tokens; requests over 272K input tokens apply 2× input/cache and 1.5× output rates.
