@@ -6,6 +6,7 @@ import lemonlog from 'lemonlog';
 import Bottleneck from 'bottleneck';
 import path from 'path';
 import generateJsonSchema from './schema';
+import { toStrictJsonSchema } from './lib/strict-json-schema';
 import parseJsonResponse from './lib/parse-json-response';
 import parseFirstJsonValue from './lib/first-json-value';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
@@ -846,6 +847,9 @@ export class ModelMix {
                 systemSuffix += "\n\nOutput JSON Escape: double quotes, backslashes, and control characters inside JSON strings.\nEnsure the output contains no comments.";
             }
         }
+        // Validate here so a fallback model cannot hide an example that no schema can enforce.
+        if (type === 'json_schema') toStrictJsonSchema(config.schema);
+
         const { message } = await this.execute({ options, config, systemSuffix, outputMode: 'json', signal });
         let parsed: unknown;
         try {

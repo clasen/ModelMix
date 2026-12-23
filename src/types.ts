@@ -309,6 +309,7 @@ export type SchemaDescription =
     | { [key: string]: SchemaDescription };
 
 export interface JsonMethodOptions {
+    /** `json_object` (default) or `json_schema`, which makes the OpenAI API enforce the schema. */
     type?: string;
     addExample?: boolean;
     addSchema?: boolean;

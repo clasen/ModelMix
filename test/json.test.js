@@ -575,4 +575,155 @@ describe('JSON Schema and Structured Output Tests', () => {
             expect(result[2]).to.have.property('name', 'Spain');
         });
     });
+
+    describe('Enforced JSON Schema', () => {
+        const strict = { type: 'json_schema' };
+
+        function mockOpenAI(route, reply) {
+            const bodies = [];
+            nock('https://api.openai.com')
+                .post(route, body => bodies.push(body))
+                .reply(200, reply);
+            return bodies;
+        }
+
+        it('sends a strict schema through the Responses API', async () => {
+            const bodies = mockOpenAI('/v1/responses', testUtils.createMockResponse('openai-responses', '{"users":[{"name":"Ana","nick":null}]}'));
+
+            const result = await ModelMix.new().gpt52().addText('List users').json(
+                { users: [{ name: 'Bob', nick: 'bobby' }] },
+                { users: [{ nick: { required: false } }] },
+                strict
+            );
+
+            expect(result).to.deep.equal({ users: [{ name: 'Ana', nick: null }] });
+            expect(bodies[0].text.format).to.deep.equal({
+                type: 'json_schema',
+                name: 'response',
+                strict: true,
+                schema: {
+                    type: 'object',
+                    properties: {
+                        users: {
+                            type: 'array',
+                            items: {
+                                type: 'object',
+                                properties: {
+                                    name: { type: 'string' },
+                                    nick: { type: ['string', 'null'] }
+                                },
+                                required: ['name', 'nick'],
+                                additionalProperties: false
+                            }
+                        }
+                    },
+                    required: ['users'],
+                    additionalProperties: false
+                }
+            });
+        });
+
+        it('sends a strict schema through Chat Completions', async () => {
+            const bodies = mockOpenAI('/v1/chat/completions', testUtils.createMockResponse('openai', '{"name":"Ana"}'));
+
+            await ModelMix.new().gpt5mini().addText('A user').json({ name: 'Bob' }, {}, strict);
+
+            expect(bodies[0].response_format).to.deep.equal({
+                type: 'json_schema',
+                json_schema: {
+                    name: 'response',
+                    strict: true,
+                    schema: {
+                        type: 'object',
+                        properties: { name: { type: 'string' } },
+                        required: ['name'],
+                        additionalProperties: false
+                    }
+                }
+            });
+        });
+
+        it('wraps and unwraps top-level arrays', async () => {
+            const bodies = mockOpenAI('/v1/responses', testUtils.createMockResponse('openai-responses', '{"out":[{"name":"Ana"}]}'));
+
+            const result = await ModelMix.new().gpt52().addText('List users').json([{ name: 'Bob' }], {}, strict);
+
+            expect(result).to.deep.equal([{ name: 'Ana' }]);
+            expect(bodies[0].text.format.schema.required).to.deep.equal(['out']);
+        });
+
+        it('keeps the prompt schema unchanged while adapting the enforced one', async () => {
+            const bodies = mockOpenAI('/v1/responses', testUtils.createMockResponse('openai-responses', '{"status":null,"at":"10:30"}'));
+            const example = { status: 'active', at: '10:30' };
+            const descriptions = { status: { required: false, enum: ['active', 'banned'], default: 'active' } };
+
+            await ModelMix.new().gpt52().addText('Status').json(example, descriptions, strict);
+
+            expect(bodies[0].text.format.schema.properties).to.deep.equal({
+                status: { type: ['string', 'null'], enum: ['active', 'banned', null] },
+                at: { type: 'string', description: 'Time in format HH:MM' }
+            });
+            expect(bodies[0].input[0].content[0].text)
+                .to.include(JSON.stringify(generateJsonSchema(example, descriptions)));
+        });
+
+        it('falls back to JSON mode on providers without enforcement', async () => {
+            nock('https://api.openai.com').post('/v1/responses').reply(500, { error: { message: 'down' } });
+            const bodies = [];
+            nock('https://openrouter.ai')
+                .post('/api/v1/chat/completions', body => bodies.push(body))
+                .reply(200, testUtils.createMockResponse('openai', '{"name":"Ana"}'));
+
+            const result = await ModelMix.new({ mix: { openrouter: true } })
+                .gpt52({ config: { apiKey: 'test-key' } })
+                .addText('A user')
+                .json({ name: 'Bob' }, {}, strict);
+
+            expect(result).to.deep.equal({ name: 'Ana' });
+            expect(bodies[0].response_format).to.deep.equal({ type: 'json_object' });
+        });
+
+        it('preserves a complete response_format supplied by the caller', async () => {
+            const bodies = mockOpenAI('/v1/chat/completions', testUtils.createMockResponse('openai', '{"n":1}'));
+            const response_format = { type: 'json_schema', json_schema: { name: 'custom', schema: { type: 'object' } } };
+
+            await ModelMix.new().gpt5mini({ options: { response_format } }).addText('A number').message();
+
+            expect(bodies[0].response_format).to.deep.equal(response_format);
+        });
+
+        for (const [name, example, path] of [
+            ['an empty array', { user: { tags: [] } }, 'user.tags[]'],
+            ['a null value', { users: [{ nick: null }] }, 'users[].nick'],
+            ['an empty object', { meta: {} }, 'meta'],
+            ['no example', null, 'example']
+        ]) {
+            it(`rejects ${name} before calling the provider`, async () => {
+                const bodies = mockOpenAI('/v1/responses', testUtils.createMockResponse('openai-responses', '{}'));
+                let error;
+                try {
+                    await ModelMix.new().gpt52().addText('Data').json(example, {}, strict);
+                } catch (caught) {
+                    error = caught;
+                }
+                expect(error).to.be.instanceOf(TypeError);
+                expect(error.message).to.include(path);
+                expect(bodies).to.deep.equal([]);
+            });
+        }
+
+        it('reports the refusal text from the Responses API', async () => {
+            mockOpenAI('/v1/responses', {
+                status: 'completed',
+                output: [{ type: 'message', content: [{ type: 'refusal', refusal: 'I cannot help with that.' }] }]
+            });
+            let error;
+            try {
+                await ModelMix.new().gpt52().addText('Data').json({ name: 'Bob' }, {}, strict);
+            } catch (caught) {
+                error = caught;
+            }
+            expect(error.message).to.include('I cannot help with that.');
+        });
+    });
 });

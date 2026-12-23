@@ -21,6 +21,7 @@ import {
     extractCacheTokens,
     extractCacheWriteTokens
 } from '../token-usage';
+import { toStrictJsonSchema } from '../strict-json-schema';
 import { normalizeOpenAIOptions } from './openai-options';
 import {
     assertNoStoredSignal,
@@ -88,6 +89,8 @@ export function toInputAudio(source: ProviderJson): { data: string; format: stri
 
 export class MixCustom {
     static family: ProviderFamily | null = null;
+    /** Whether the API enforces a JSON Schema sent with `strict: true`. */
+    static enforcesJsonSchema = false;
     declare static apiKeyEnv?: string;
     declare static apiKeyName?: string;
 
@@ -139,6 +142,18 @@ export class MixCustom {
         delete options.prompt_cache_retention;
     }
 
+    /** Complete the bare `json_schema` format requested by `json()`, or use JSON mode when it is not enforced. */
+    resolveResponseFormat(options: ModelMixOptions, config: ModelMixConfig): void {
+        const format = options.response_format;
+        if (format?.type !== 'json_schema' || format.json_schema) return;
+        options.response_format = (this.constructor as typeof MixCustom).enforcesJsonSchema
+            ? {
+                type: 'json_schema',
+                json_schema: { name: 'response', strict: true, schema: toStrictJsonSchema(config.schema) }
+            }
+            : { type: 'json_object' };
+    }
+
     static stripContentTypeHeader(headers: Record<string, string> = {}) {
         return stripContentTypeHeader(headers);
     }
@@ -155,6 +170,7 @@ export class MixCustom {
         validateProviderExecution(this, { config, options, signal });
         try {
             this.sanitizeCacheOptions(options);
+            this.resolveResponseFormat(options, config);
             if (Array.isArray(options.messages)) {
                 options.messages = this.convertMessages(options.messages, config);
             }
@@ -438,6 +454,7 @@ export class MixOpenAI extends MixCustom {
     static apiKeyEnv = 'OPENAI_API_KEY';
     static apiKeyName = 'OpenAI';
     static family = 'openai';
+    static enforcesJsonSchema = true;
 
     sanitizeCacheOptions(options: ModelMixOptions): void {
         delete options.cache_control;

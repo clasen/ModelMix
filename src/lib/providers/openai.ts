@@ -46,6 +46,7 @@ export class MixOpenAIResponses extends MixOpenAI {
     async create({ config = {}, options = {}, signal }: CreateArgs = {}): Promise<ModelMixResult> {
         validateProviderExecution(this, { config, options, signal });
         normalizeOpenAIOptions(options);
+        this.resolveResponseFormat(options, config);
         const responsesUrl = (this.config.url as string).replace('/chat/completions', '/responses');
         const request = MixOpenAIResponses.buildResponsesRequest(options, config);
         const response = await fetchJsonResponse(responsesUrl, {
@@ -170,6 +171,12 @@ export class MixOpenAIResponses extends MixOpenAI {
     static processResponsesResponse(response: { data: unknown }): ModelMixResult {
         const data = response.data as ProviderJson;
         MixCustom.assertResponse(data);
+        const refusal = (data.output || [])
+            .flatMap((item: ProviderJson) => Array.isArray(item.content) ? item.content : [])
+            .find((content: ProviderJson) => content.type === 'refusal');
+        if (refusal) {
+            throw new Error(`OpenAI model refused to process this request: ${refusal.refusal}`);
+        }
         const message = MixOpenAIResponses.extractResponsesMessage(data);
         const toolCalls = (data.output || [])
             .filter((item: ProviderJson) => item.type === 'function_call')
@@ -594,6 +601,7 @@ export class MixOpenAIWebSocket extends MixOpenAIResponses {
 export class MixOpenRouter extends MixOpenAI {
     static apiKeyEnv = 'OPENROUTER_API_KEY';
     static apiKeyName = 'OpenRouter';
+    static enforcesJsonSchema = false;
 
     getDefaultConfig(customConfig?: Record<string, unknown>): ProviderConfig {
         const apiKey = resolveProviderApiKey(this, customConfig);
@@ -626,6 +634,7 @@ export class MixOpenRouter extends MixOpenAI {
 export class MixKimi extends MixOpenAI {
     static apiKeyEnv = 'MOONSHOT_API_KEY';
     static apiKeyName = 'Moonshot';
+    static enforcesJsonSchema = false;
 
     getDefaultConfig(customConfig?: Record<string, unknown>): ProviderConfig {
         const apiKey = resolveProviderApiKey(this, customConfig);

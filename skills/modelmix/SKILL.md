@@ -279,7 +279,16 @@ const result = await ModelMix.new()
     );
 ```
 
-`json()` signature: `json(schemaExample, schemaDescription?, { addSchema, addExample, addNote, repair }?)`. `repair` (default `true`) parses the first complete JSON value when the model adds text or a second object after it; pass `false` to reject those responses.
+`json()` signature: `json(schemaExample, schemaDescription?, { type, addSchema, addExample, addNote, repair }?)`. `repair` (default `true`) parses the first complete JSON value when the model adds text or a second object after it; pass `false` to reject those responses.
+
+#### Enforced schema (OpenAI)
+
+Pass `{ type: 'json_schema' }` to make the OpenAI Responses and Chat Completions APIs enforce the schema. The default, `'json_object'`, only guarantees valid JSON. With enforcement:
+
+- Example types are hard limits: `price: 10` only allows integers, so use `10.5` for decimals.
+- `required: false` fields are always present, with `null` when there is no value.
+- Empty arrays, empty objects, and `null` examples throw a `TypeError`; use a typed example with `nullable: true`.
+- Other providers, OpenRouter included, keep their usual JSON behavior in a fallback chain. Realtime models only receive the schema in the prompt.
 
 #### Enhanced descriptors
 

@@ -17,6 +17,7 @@ import type {
 export class MixDeepSeek extends MixOpenAI {
     static apiKeyEnv = 'DEEPSEEK_API_KEY';
     static apiKeyName = 'DeepSeek';
+    static enforcesJsonSchema = false;
 
     getDefaultConfig(customConfig?: Record<string, unknown>): ProviderConfig {
         const apiKey = resolveProviderApiKey(this, customConfig);
@@ -43,6 +44,7 @@ export class MixDeepSeek extends MixOpenAI {
 export class MixMiniMax extends MixOpenAI {
     static apiKeyEnv = 'MINIMAX_API_KEY';
     static apiKeyName = 'MiniMax';
+    static enforcesJsonSchema = false;
 
     getDefaultConfig(customConfig?: Record<string, unknown>): ProviderConfig {
         const apiKey = resolveProviderApiKey(this, customConfig);
@@ -67,6 +69,7 @@ export class MixMiniMax extends MixOpenAI {
 export class MixMiMo extends MixOpenAI {
     static apiKeyEnv = 'MIMO_API_KEY';
     static apiKeyName = 'MiMo';
+    static enforcesJsonSchema = false;
 
     getDefaultConfig(customConfig?: Record<string, unknown>): ProviderConfig {
         const apiKey = resolveProviderApiKey(this, customConfig);
@@ -188,6 +191,7 @@ export class MixOllama extends MixCustom {
 export class MixGrok extends MixOpenAI {
     static apiKeyEnv = 'XAI_API_KEY';
     static apiKeyName = 'Grok';
+    static enforcesJsonSchema = false;
 
     static extractTokens(data: unknown): TokenUsage {
         const payload = data as ProviderJson;

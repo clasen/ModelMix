@@ -785,6 +785,7 @@ Internally, the array is wrapped as `{ out: [...] }` so the model receives a pro
 
 | Option | Default | Description |
 | --- | --- | --- |
+| `type` | `'json_object'` | Set to `'json_schema'` to make OpenAI [enforce the schema](#enforced-schema-openai) |
 | `addSchema` | `true` | Include the generated JSON schema in the system prompt |
 | `addExample` | `false` | Include the example object in the system prompt |
 | `addNote` | `false` | Add a note about JSON escaping to prevent parsing errors |
@@ -800,6 +801,29 @@ const result = await model.json(
 ```
 
 These options give you fine-grained control over how much guidance you provide to the model for generating properly formatted JSON responses.
+
+### Enforced schema (OpenAI)
+
+By default OpenAI guarantees valid JSON, and the schema is guidance in the prompt. Pass `type: 'json_schema'` to make the API enforce the schema with [Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs):
+
+```javascript
+const result = await ModelMix.new()
+    .gpt6luna()
+    .addText('Extract the product: Mate cup, 12.50 USD.')
+    .json(
+        { name: 'Lamp', price: 10.5, discount: 0.5 },
+        { discount: { description: 'Discount rate', nullable: true } },
+        { type: 'json_schema' }
+    );
+```
+
+The types inferred from the example become hard limits:
+
+- `price: 10` only allows integers. Use `10.5` to allow decimals.
+- Fields with `required: false` are always present, with `null` when there is no value.
+- Empty arrays, empty objects, and `null` examples throw a `TypeError` before any request. Use a typed example with `nullable: true` when `null` is allowed.
+
+This applies to the OpenAI Responses and Chat Completions APIs. Realtime models only receive the schema in the prompt. In a fallback chain, other providers keep their usual JSON behavior, including OpenAI models served through OpenRouter.
 
 ## 📊 Token Usage Tracking
 
@@ -1265,7 +1289,7 @@ new ModelMix(args = { options: {}, config: {} })
 - `json(schemaExample, descriptions = {}, options = {}, signal?)`: Forces the model to return a response in a specific JSON format.
   - `schemaExample`: Example of the JSON structure to be returned. Top-level arrays are auto-wrapped for better LLM compatibility.
   - `descriptions`: Descriptions for each field — can be strings or descriptor objects with `{ description, required, enum, default }`.
-  - `options`: `{ addSchema: true, addExample: false, addNote: false, repair: true }`
+  - `options`: `{ type: 'json_object', addSchema: true, addExample: false, addNote: false, repair: true }`
   - Returns a Promise that resolves to the structured JSON response
   - Example:
     ```javascript
