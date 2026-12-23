@@ -143,7 +143,7 @@ describe('Unified effort scale', () => {
             expect(mapEffort('openai', 100, 'moonshotai/Kimi-K3')).to.deep.equal({
                 reasoning_effort: 'max'
             });
-            expect(mapEffort('openai', 0, 'accounts/fireworks/models/glm-5p2')).to.deep.equal({
+            expect(mapEffort('openai', 0, 'zai-org/GLM-5.2')).to.deep.equal({
                 reasoning_effort: 'high'
             });
             expect(mapEffort('openai', 100, 'z-ai/glm-5.2')).to.deep.equal({
@@ -171,10 +171,10 @@ describe('Unified effort scale', () => {
         });
 
         it('maps Muse Glimmer 30B to provider-supported reasoning levels', () => {
-            expect(mapEffort('openai', 0, 'accounts/fireworks/models/muse-glimmer-30b')).to.deep.equal({
+            expect(mapEffort('openai', 0, 'meta-models/Muse-Glimmer-30B')).to.deep.equal({
                 reasoning_effort: 'low'
             });
-            expect(mapEffort('openai', 100, 'accounts/fireworks/models/muse-glimmer-30b')).to.deep.equal({
+            expect(mapEffort('openai', 100, 'meta-models/Muse-Glimmer-30B')).to.deep.equal({
                 reasoning_effort: 'xhigh'
             });
             expect(mapEffort('openai', 100, 'meta/muse-glimmer-30b')).to.deep.equal({
@@ -184,8 +184,8 @@ describe('Unified effort scale', () => {
 
         it('maps every Muse Spark variant to supported reasoning levels', () => {
             for (const key of [
-                'meta/muse-spark-1.2', 'meta/muse-spark-1.2-contributor',
-                'meta/muse-spark-1.3', 'meta/muse-spark-1.3-contributor'
+                'meta/muse-spark-1.2',
+                'meta/muse-spark-1.3'
             ]) {
                 expect(mapEffort('openai', 0, key)).to.deep.equal({ reasoning_effort: 'minimal' });
                 expect(mapEffort('openai', 20, key)).to.deep.equal({ reasoning_effort: 'low' });
@@ -686,15 +686,15 @@ describe('Unified effort scale', () => {
             expect(options.thinking).to.deep.equal({ type: 'adaptive', display: 'summarized' });
         });
 
-        it('Anthropic .effort(50).sonnet45() maps to manual budget_tokens', () => {
-            const model = ModelMix.new().effort(50).sonnet45();
+        it('Anthropic .effort(50).haiku45() maps to manual budget_tokens', () => {
+            const model = ModelMix.new().effort(50).haiku45();
             expect(model.config.effort).to.equal(50);
 
             const options = {
                 ...model.models[0].provider.options,
-                model: 'claude-sonnet-4-5-20250929'
+                model: 'claude-haiku-4-5-20251001'
             };
-            applyUnifiedEffort(options, model.config, 'anthropic', 'claude-sonnet-4-5-20250929');
+            applyUnifiedEffort(options, model.config, 'anthropic', 'claude-haiku-4-5-20251001');
             expect(options.thinking).to.deep.equal({ type: 'enabled', budget_tokens: 8192 });
         });
 

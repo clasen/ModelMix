@@ -6,7 +6,7 @@ async function main() {
         const ai = ModelMix.new();
 
         const response = await ai.effort(50)
-            .deepseekV4Flash()
+            .qwen38max()
             .addText('What is the capital of France?')
             .message();
 

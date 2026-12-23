@@ -41,7 +41,7 @@ describe('model chain catalog', () => {
 
     it('rejects invalid or unsupported names without partially attaching a chain', () => {
         for (const spec of ['gpt6luna@typo', 'gpt6luna@minimal', 'gemini38flash@xhigh', 'sonar@high']) {
-            const model = ModelMix.new().gpt5nano();
+            const model = ModelMix.new().gpt54nano();
             const original = [...model.models];
             expect(() => model.chain('sonnet5@50', spec)).to.throw(/Invalid effort/);
             expect(model.models).to.deep.equal(original);

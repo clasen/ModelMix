@@ -1,7 +1,7 @@
 const { expect } = require('chai');
 const sinon = require('sinon');
 
-const { MixOpenAI, MixOpenAIResponses, ModelMix } = require('../../..');
+const { MixOpenAIResponses, ModelMix } = require('../../..');
 const { applyUnifiedEffort, resolveProviderFamily } = require('../../../dist/effort');
 const { benchmark } = require('..');
 
@@ -54,7 +54,7 @@ function directContext(invoke, overrides = {}) {
 
 describe('Empty benchmark responses', () => {
     it('records a generation failure and never evaluates an empty candidate', async () => {
-        const plugin = benchmark({ criteriaModel: 'gpt5nano', models: ['gpt52', 'gpt5mini'] });
+        const plugin = benchmark({ criteriaModel: 'gpt54nano', models: ['gpt52', 'gpt54mini'] });
         const result = await plugin.execute(directContext(async input => {
             if (input.system.includes('define evaluation criteria')) return metricsResult(JSON.stringify(criteria));
             if (input.system.includes('evaluate one candidate response')) {
@@ -150,7 +150,7 @@ describe('benchmark plugin', () => {
 
     it('accepts a closing Markdown delimiter on criteria and evaluations without changing the response', async () => {
         const response = 'Candidate with ```text\ncontent\n```';
-        const plugin = benchmark({ criteriaModel: 'gpt5nano', models: ['gpt52', 'sonnet5'] });
+        const plugin = benchmark({ criteriaModel: 'gpt54nano', models: ['gpt52', 'sonnet5'] });
         const raw = await plugin.execute(directContext(async input => {
             if (input.system.includes('define evaluation criteria')) {
                 return metricsResult(JSON.stringify(criteria) + '```');
@@ -166,7 +166,7 @@ describe('benchmark plugin', () => {
     });
 
     it('still rejects invalid or incomplete evaluations with closing Markdown delimiters', async () => {
-        const plugin = benchmark({ criteriaModel: 'gpt5nano', models: ['gpt52', 'sonnet5'] });
+        const plugin = benchmark({ criteriaModel: 'gpt54nano', models: ['gpt52', 'sonnet5'] });
         let evaluation = 0;
         const invalid = [validEvaluation() + ' explanation```', '{"scores":[]}```'];
         const raw = await plugin.execute(directContext(async input => {
@@ -204,12 +204,12 @@ describe('benchmark plugin', () => {
                     candidates: [{ content: { parts: [{ text }] }, finishReason: 'STOP' }]
                 }), { status: 200 });
             });
-            sinon.stub(MixOpenAI.prototype, 'create').callsFake(async ({ config }) => (
+            sinon.stub(MixOpenAIResponses.prototype, 'create').callsFake(async ({ config }) => (
                 metricsResult(config.system.includes('evaluate one candidate response')
                     ? validEvaluation() : 'Other candidate')
             ));
             const report = await ModelMix.new({ config: { apiKey: 'test-key', debug: 1 } })
-                .use(benchmark({ criteriaModel: 'gemini38flash@20', models: ['gemini38flash@20', 'gpt5mini@20'] }))
+                .use(benchmark({ criteriaModel: 'gemini38flash@20', models: ['gemini38flash@20', 'gpt54mini@20'] }))
                 .addText('Complete the task.')
                 .json();
 
@@ -248,10 +248,9 @@ describe('benchmark plugin', () => {
             }
             return metricsResult('```text\nA candidate answer\n```');
         };
-        sinon.stub(MixOpenAI.prototype, 'create').callsFake(respond);
         sinon.stub(MixOpenAIResponses.prototype, 'create').callsFake(respond);
         const report = await ModelMix.new().use(benchmark({
-            criteriaModel: 'gpt5nano', models: ['gpt52', 'gpt5mini']
+            criteriaModel: 'gpt54nano', models: ['gpt52', 'gpt54mini']
         })).addText('Evaluate the answer.').json();
         expect(report.errors).to.deep.equal([]);
         expect(report.results[0].response).to.equal('```text\nA candidate answer\n```');
@@ -259,7 +258,7 @@ describe('benchmark plugin', () => {
     });
 
     it('rejects truncated output with its finish reason and preserves the text and metrics', async () => {
-        const plugin = benchmark({ criteriaModel: 'gpt5nano', models: ['gpt52', 'sonnet5'] });
+        const plugin = benchmark({ criteriaModel: 'gpt54nano', models: ['gpt52', 'sonnet5'] });
         const log = sinon.stub(console, 'log');
         const raw = await plugin.execute(directContext(async input => {
             if (input.system.includes('define evaluation criteria')) {
@@ -287,8 +286,8 @@ describe('benchmark plugin', () => {
     it('returns a JSON report with isolated responses, cross-evaluations, averages, and metrics', async () => {
         const calls = [];
         const plugin = benchmark({
-            criteriaModel: 'gpt5nano@10',
-            models: ['gpt52@0', 'gpt5mini@25', 'sonnet5@50']
+            criteriaModel: 'gpt54nano@10',
+            models: ['gpt52@0', 'gpt54mini@25', 'sonnet5@50']
         });
         const context = directContext(async input => {
             calls.push(input);
@@ -306,11 +305,11 @@ describe('benchmark plugin', () => {
 
         expect(raw.benchmark).to.deep.equal(report);
         expect(report.criteria.items).to.deep.equal(criteria.criteria);
-        expect(report.criteria.model).to.include({ id: 'gpt5nano@10', effort: 10 });
+        expect(report.criteria.model).to.include({ id: 'gpt54nano@10', effort: 10 });
         expect(report.results).to.have.length(3);
         expect(report.results.map(result => result.response)).to.deep.equal([
             'response:gpt-5.2',
-            'response:gpt-5-mini',
+            'response:gpt-5.4-mini',
             'response:claude-sonnet-5'
         ]);
         for (const result of report.results) {
@@ -341,7 +340,7 @@ describe('benchmark plugin', () => {
 
     it('treats aliases as one model for duplicates and self-evaluation exclusion', async () => {
         const plugin = benchmark({
-            criteriaModel: 'gpt5nano',
+            criteriaModel: 'gpt54nano',
             models: ['sonnet5@10', 'sonnet50@20', 'gpt52@30']
         });
         const raw = await plugin.execute(directContext(async input => {
@@ -367,7 +366,7 @@ describe('benchmark plugin', () => {
         ]);
 
         const duplicate = benchmark({
-            criteriaModel: 'gpt5nano',
+            criteriaModel: 'gpt54nano',
             models: ['sonnet5@100', 'sonnet50@100', 'gpt52']
         });
         await expectRejection(duplicate.execute(directContext(async () => {
@@ -375,7 +374,7 @@ describe('benchmark plugin', () => {
         })), 'duplicates the same model and effective effort');
 
         const inheritedDuplicate = benchmark({
-            criteriaModel: 'gpt5nano',
+            criteriaModel: 'gpt54nano',
             models: ['sonnet5', 'sonnet50', 'gpt52']
         });
         await expectRejection(inheritedDuplicate.execute(directContext(async () => {
@@ -385,7 +384,7 @@ describe('benchmark plugin', () => {
         })), 'duplicates the same model and effective effort');
 
         const oneDistinctModel = benchmark({
-            criteriaModel: 'gpt5nano',
+            criteriaModel: 'gpt54nano',
             models: ['sonnet5@10', 'sonnet50@20']
         });
         await expectRejection(oneDistinctModel.execute(directContext(async () => {
@@ -396,8 +395,8 @@ describe('benchmark plugin', () => {
     it('keeps partial results and lets a failed participant continue as a judge', async () => {
         const evaluationCalls = [];
         const plugin = benchmark({
-            criteriaModel: 'gpt5nano',
-            models: ['gpt52', 'gpt5mini', 'sonnet5']
+            criteriaModel: 'gpt54nano',
+            models: ['gpt52', 'gpt54mini', 'sonnet5']
         });
         const raw = await plugin.execute(directContext(async input => {
             if (input.system.includes('define evaluation criteria')) {
@@ -407,7 +406,7 @@ describe('benchmark plugin', () => {
                 const payload = JSON.parse(input.messages[0].content);
                 const judge = modelKey(input);
                 evaluationCalls.push({ judge, response: payload.candidateResponse });
-                if (judge === 'claude-sonnet-5' && payload.candidateResponse === 'response:gpt-5-mini') {
+                if (judge === 'claude-sonnet-5' && payload.candidateResponse === 'response:gpt-5.4-mini') {
                     return metricsResult('{invalid');
                 }
                 return metricsResult(validEvaluation(9, 7));
@@ -426,7 +425,7 @@ describe('benchmark plugin', () => {
         expect(sonnet.score).to.equal(8);
         expect(evaluationCalls).to.deep.include({
             judge: 'gpt-5.2',
-            response: 'response:gpt-5-mini'
+            response: 'response:gpt-5.4-mini'
         });
         expect(evaluationCalls).to.deep.include({
             judge: 'gpt-5.2',
@@ -443,7 +442,7 @@ describe('benchmark plugin', () => {
 
     it('rejects incomplete evaluations without using any of their scores', async () => {
         const plugin = benchmark({
-            criteriaModel: 'gpt5nano',
+            criteriaModel: 'gpt54nano',
             models: ['gpt52', 'sonnet5']
         });
         const raw = await plugin.execute(directContext(async input => {
@@ -475,7 +474,7 @@ describe('benchmark plugin', () => {
 
     it('aborts when criteria generation fails and propagates cancellation', async () => {
         const invalidCriteria = benchmark({
-            criteriaModel: 'gpt5nano',
+            criteriaModel: 'gpt54nano',
             models: ['gpt52', 'sonnet5']
         });
         await expectRejection(invalidCriteria.execute(directContext(async () => (
@@ -494,7 +493,7 @@ describe('benchmark plugin', () => {
 
     it('logs intermediate progress when ModelMix debug is enabled', async () => {
         const plugin = benchmark({
-            criteriaModel: 'gpt5nano',
+            criteriaModel: 'gpt54nano',
             models: ['gpt52', 'sonnet5']
         });
         const log = sinon.stub(console, 'log');
@@ -515,7 +514,7 @@ describe('benchmark plugin', () => {
         }
 
         const output = log.args.flat().join('\n');
-        expect(output).to.include('[benchmark] Generating criteria with gpt5nano.');
+        expect(output).to.include('[benchmark] Generating criteria with gpt54nano.');
         expect(output).to.include('[benchmark] Running response 1/2: gpt52.');
         expect(output).to.include('[benchmark] Running evaluation 2/2:');
         expect(output).to.include('[benchmark] Completed benchmark');
@@ -532,12 +531,11 @@ describe('benchmark plugin', () => {
             expect(options).to.not.have.property('response_format');
             return metricsResult(`response:${options.model}`);
         };
-        sinon.stub(MixOpenAI.prototype, 'create').callsFake(respond);
         sinon.stub(MixOpenAIResponses.prototype, 'create').callsFake(respond);
         const model = ModelMix.new()
             .use(benchmark({
-                criteriaModel: 'gpt5nano',
-                models: ['gpt52', 'gpt5mini']
+                criteriaModel: 'gpt54nano',
+                models: ['gpt52', 'gpt54mini']
             }))
             .addText('Complete the task.');
 

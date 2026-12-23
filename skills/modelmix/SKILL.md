@@ -181,7 +181,7 @@ ModelMix.new({ config: { effort: 80 } })
 | MiniMax M3 | off | adaptive | adaptive | adaptive | adaptive | adaptive |
 | MiniMax M3.1 Flash | `low` | `medium` | `high` | `xhigh` | `max` | — |
 
-\* GPT-6.3 Astra, GPT-6.2 Astra, GPT-6.2 Sol, GPT-6 Astra, and GPT-6.1 Sol map 0–39 / 40–59 / 60–79 / 80–99 / 100 to `low` / `medium` / `high` / `xhigh` / `max`; none of them supports `none`. GPT-6.1 Terra, GPT-6 Sol, GPT-6 Luna, and GPT-5.6 map `100` to `max` and keep `xhigh` for 80–99, with OpenAI's `none` band at 0–19. Qwen 3.8 27B and Flash map 0–39 / 40–79 / 80–100 to `low` / `medium` / `xhigh`; Qwen 3.8 Flash is the managed production version based on Flash-Next. GLM 5.3 and GLM 5.3 Flash require reasoning and map those bands to `low` / `high` / `max`. Gemini bands: 0–24 / 25–49 / 50–74 / 75–100. Gemini 4 Carbon, 4 Argon, 3.8 Flash, and 3.7 Flash support only `low` / `medium` / `high`, so the first two bands clamp to `low`; `-1` keeps the native `medium` default of Argon, 3.8 Flash, and 3.7 Flash and sends dynamic `thinkingBudget: -1` to Carbon. Kimi K3 and K3.1 Pro map 0–59 to `low`, 60–99 to `high`, and 100 to `max`. Muse Wonder and Muse Ember map 0–19 to `minimal` and 100 to `max`. Amazon Ergo 1.0 always reasons and clamps to `low` / `medium` / `high`. DeepSeek `↑` = thinking on; `off` = thinking disabled. MiniMax `off`/`adaptive` = `thinking.disabled` / `thinking.type=adaptive`; MiniMax M3.1 Flash Preview always reasons and maps to `reasoning_effort`. Gemini 2.5 maps 0–100 to `thinkingBudget`. Anthropic: adaptive + `output_config.effort` on Claude 5 / Fable / Opus 4.6+ / Sonnet 4.6+ / Haiku 5.5; Sonnet 4.5 / Haiku 4.5 use `thinking.type=enabled` + `budget_tokens`. Effort `0` (or `@disabled`) sends `thinking.type=disabled` where accepted (Haiku 5.5, Opus 5, Opus 4.6–4.8, Sonnet 5, Sonnet 4.6 with `output_config.effort: low`; Sonnet 4.5, Haiku 4.5); Opus 5.5, Sonnet 5.5, and Fable keep adaptive `low`. Grok 4.6 maps 0–39 / 40–59 / 60–79 / 80–100 to `low` / `medium` / `high` / `xhigh`; without effort it uses native `high`. `-1` = adaptive/dynamic when available, else no-op. Levels clamp per model. Former `*think()` methods are removed — use `.effort(n).<model>()`. Kimi: `kimiK3()`.
+\* GPT-6.3 Astra, GPT-6.2 Astra, GPT-6.2 Sol, GPT-6 Astra, and GPT-6.1 Sol map 0–39 / 40–59 / 60–79 / 80–99 / 100 to `low` / `medium` / `high` / `xhigh` / `max`; none of them supports `none`. GPT-6.1 Terra, GPT-6 Sol, GPT-6 Luna, and GPT-5.6 map `100` to `max` and keep `xhigh` for 80–99, with OpenAI's `none` band at 0–19. Qwen 3.8 27B and Flash map 0–39 / 40–79 / 80–100 to `low` / `medium` / `xhigh`; Qwen 3.8 Flash is the managed production version based on Flash-Next. GLM 5.3 and GLM 5.3 Flash require reasoning and map those bands to `low` / `high` / `max`. Gemini bands: 0–24 / 25–49 / 50–74 / 75–100. Gemini 4 Carbon, 4 Argon, 3.8 Flash, and 3.7 Flash support only `low` / `medium` / `high`, so the first two bands clamp to `low`; `-1` keeps the native `medium` default of Argon, 3.8 Flash, and 3.7 Flash and sends dynamic `thinkingBudget: -1` to Carbon. Kimi K3 and K3.1 Pro map 0–59 to `low`, 60–99 to `high`, and 100 to `max`. Muse Wonder and Muse Ember map 0–19 to `minimal` and 100 to `max`. Amazon Ergo 1.0 always reasons and clamps to `low` / `medium` / `high`. DeepSeek `↑` = thinking on; `off` = thinking disabled. MiniMax `off`/`adaptive` = `thinking.disabled` / `thinking.type=adaptive`; MiniMax M3.1 Flash Preview always reasons and maps to `reasoning_effort`. Gemini 2.5 maps 0–100 to `thinkingBudget`. Anthropic: adaptive + `output_config.effort` on Claude 5 / Fable / Opus 4.6+ / Sonnet 4.6+ / Haiku 5.5; Haiku 4.5 uses `thinking.type=enabled` + `budget_tokens`. Effort `0` (or `@disabled`) sends `thinking.type=disabled` where accepted (Haiku 5.5, Opus 5, Opus 4.6–4.8, Sonnet 5, Sonnet 4.6 with `output_config.effort: low`; Haiku 4.5); Opus 5.5, Sonnet 5.5, and Fable keep adaptive `low`. Grok 4.6 maps 0–39 / 40–59 / 60–79 / 80–100 to `low` / `medium` / `high` / `xhigh`; without effort it uses native `high`. `-1` = adaptive/dynamic when available, else no-op. Levels clamp per model. Former `*think()` methods are removed — use `.effort(n).<model>()`. Kimi: `kimiK3()`.
 
 ## Available Model Shorthands
 
@@ -189,12 +189,12 @@ ModelMix.new({ config: { effort: 80 } })
 
 Use `ModerationMix.new().openai()` with `.raw()` to classify text and images through OpenAI's Moderations endpoint. Read the results from `raw.moderation`. `ModerationMix` accepts moderation providers as ordered fallbacks, rejects generative providers, and does not generate text or support streaming.
 
-`gpt63astra()` `gpt62astra()` `gpt62sol()` `gpt6astra()` `gpt61sol()` `gpt61terra()` `gpt6sol()` `gpt6luna()` `gpt56sol()` `gpt56terra()` `gpt56luna()` `gpt55()` `gpt55pro()` `gpt54()` `gpt54mini()` `gpt54nano()` `gpt54pro()` `gpt52()` `gpt5mini()` `gpt5nano()` `gptRealtime()` `gptRealtimeMini()`
+`gpt63astra()` `gpt62astra()` `gpt62sol()` `gpt6astra()` `gpt61sol()` `gpt61terra()` `gpt6sol()` `gpt6luna()` `gpt56sol()` `gpt56terra()` `gpt56luna()` `gpt55()` `gpt55pro()` `gpt54()` `gpt54mini()` `gpt54nano()` `gpt54pro()` `gpt52()` `gptRealtime()` `gptRealtimeMini()`
 
 Every textual GPT-5 and GPT-6 shortcut registers only the official OpenAI model by default. Pass `mix: { openrouter: true }` to `ModelMix.new()` or to an individual shortcut to append its `openai/*` OpenRouter route as a fallback. Both API keys are required when that fallback is enabled. Realtime shortcuts remain official-only.
 
 ### Anthropic
-`fable52()` `fable51()` `fable50()` `opus55()` `opus50()` `opus48()` `opus47()` `opus46()` `sonnet55()` `sonnet5()` `sonnet45()` `haiku55()` `haiku45()`
+`fable52()` `fable51()` `fable50()` `opus55()` `opus50()` `opus48()` `opus47()` `opus46()` `sonnet55()` `sonnet5()` `haiku55()` `haiku45()`
 
 Use `.effort(n)` (or `config.effort`) to enable Anthropic thinking — e.g. `.effort(100).opus55()`. `fable5()` and `opus5()` remain available as compatibility aliases.
 
@@ -216,16 +216,13 @@ Gemini 4 Neon defaults to `high`. Effort 0–49 maps to `low`, 50–74 to `mediu
 `sonar()` `sonarPro()`
 
 ### Together
-`museGlimmer30b()` `qwen36plus()` `qwen37plus()` `GLM52()` `kimiK27Code()` `kimiK3()` `minimaxM27()` `minimaxM3()`
-
-### NVIDIA
-`museGlimmer30b()` `minimaxM27()`
+`museGlimmer30b()` `qwen36plus()` `qwen37plus()` `GLM52()` `kimiK3()`
 
 ### Moonshot
 `kimiK31Pro()` `kimiK31ProHighspeed()` `kimiK3()` — require `MOONSHOT_API_KEY`. `kimiK31Pro()` can append OpenRouter through `mix`; `kimiK31ProHighspeed()` is Moonshot-only; `kimiK3()` also supports Fireworks, OpenRouter, and Together through `mix`.
 
 ### MiniMax
-`minimaxM27()` `minimaxM3()` `minimaxM31Flash()` — `minimaxM31Flash()` uses `MiniMax-M3.1-Flash-Preview`, which MiniMax currently serves only with a Token Plan subscription key (`sk-cp-…`) in `MINIMAX_API_KEY`; `mix: { minimax: false, openrouter: true }` uses `minimax/minimax-m3.1-flash` on OpenRouter instead.
+`minimaxM3()` `minimaxM31Flash()` — `minimaxM31Flash()` uses `MiniMax-M3.1-Flash-Preview`, which MiniMax currently serves only with a Token Plan subscription key (`sk-cp-…`) in `MINIMAX_API_KEY`; `mix: { minimax: false, openrouter: true }` uses `minimax/minimax-m3.1-flash` on OpenRouter instead.
 
 ### MiMo
 `mimo26pro()` — uses OpenRouter (`xiaomi/mimo-v2.6-pro`) by default; the native API requires `MIMO_API_KEY` and `mix: { mimo: true }`.
@@ -235,20 +232,12 @@ Gemini 4 Neon defaults to `high`. Effort 0–49 maps to `low`, 50–74 to `mediu
 `deepseekV41Flash({ mix: { deepseek: true, openrouter: false } })` uses the native API at `https://api.deepseek.com/chat/completions` with model `deepseek-flash` (currently V4.1 Flash). Requires `DEEPSEEK_API_KEY`; `MixDeepSeek` supports explicit `.attach()` calls. Unified effort and native cache usage are supported, and assistant reasoning is preserved for tool continuations. Cost estimates use peak rates per 1M tokens: $0.30 input, $0.006 cached input, $1.20 output; off-peak charges are half. Optional routes: `mix: { fireworks: true }` selects `accounts/fireworks/models/deepseek-v4p1-flash` with `FIREWORKS_API_KEY`, and `mix: { openrouter: true }` selects `deepseek/deepseek-v4.1-flash-1017` (text and image input) with `OPENROUTER_API_KEY`; enabling all three routes orders them DeepSeek → Fireworks → OpenRouter.
 
 ### Fireworks
-`museGlimmer30b()` `qwen36plus()` (private/on-demand only) `qwen37plus()` `qwen38max()` `deepseekV4Flash()` `deepseekV4Pro()` `kimiK27Code()` `kimiK3()` `minimaxM27()` `minimaxM3()` `GLM52()`
-
-### Cerebras
-`GLM46()`
+`qwen36plus()` (private/on-demand only) `qwen38max()` `deepseekV41Flash()` `kimiK3()` `minimaxM3()`
 
 ### OpenRouter
 `deepseekPro()` uses `deepseek/deepseek-v4-pro-0813` through OpenRouter. Requires `OPENROUTER_API_KEY`; supports the DeepSeek effort mapping and `chain('deepseekPro@100')`. Base cost estimates per 1M tokens: $0.5808 input, $0.05808 cached input, $1.7424 output. Actual rates may change, including provider and time-based pricing.
 
-`ergo10()` `museGlimmer30b()` `museEmber10()` `museWonder10()` `museSpark12()` `museSpark12c()` `museSpark13()` `museSpark13c()` `qwen35397b()` `qwen36plus()` `qwen37plus()` `qwen3827b()` `qwen38flash()` `hermes470b()` `hermes4405b()` `qwen38max()` `kimiK27Code()` `kimiK3()` `kimiK31Pro()` `minimaxM27()` `minimaxM3()` `minimaxM31Flash()` `mimo26flash()` `GLM45()` `GLM52()` `GLM53()` `GLM53Flash()`
-
-Muse Spark: the `c` suffix selects Contributor, where prompts and outputs may be used to improve Meta products. Without `c`, the standard tier is selected. Use `museSpark12c()` for the former `museSpark12()` Contributor behavior.
-
-### Multi-provider (auto-fallback across free/paid tiers)
-`hermes3()` `kimiK27Code()`
+`ergo10()` `museGlimmer30b()` `museEmber10()` `museWonder10()` `museSpark12()` `museSpark13()` `qwen35397b()` `qwen36plus()` `qwen37plus()` `qwen3827b()` `qwen38flash()` `qwen38max()` `deepseekV4Flash()` `deepseekV4Pro()` `kimiK3()` `kimiK31Pro()` `minimaxM3()` `minimaxM31Flash()` `mimo26flash()` `GLM52()` `GLM53()` `GLM53Flash()`
 
 ### Local
 `lmstudio()` — for LM Studio local models
@@ -650,11 +639,11 @@ const model = ModelMix.new({
 
 For full debug output, also set: `DEBUG=ModelMix* node script.js`
 
-### Free-tier models
+### Chain multi-provider models
 
 ```javascript
 const model = ModelMix.new()
-    .kimiK27Code()
+    .kimiK3()
     .GLM52()
     .addText("What is the capital of France?");
 console.log(await model.message());
@@ -669,14 +658,14 @@ Some model shorthands register the same model across multiple providers for maxi
 ```javascript
 const model = ModelMix.new({
     mix: {
-        together: true,      // kimiK27Code() default: true
+        moonshot: true,      // kimiK3() default: true
         fireworks: false,    // default: false
         openrouter: false    // default: false
     }
-}).kimiK27Code();
+}).kimiK3();
 ```
 
-Flags set on `ModelMix.new({ mix })` override a shortcut's defaults. A `mix` passed to the shortcut itself replaces those defaults and selects only the routes it enables, e.g. `kimiK27Code({ mix: { openrouter: true } })` uses only OpenRouter.
+Flags set on `ModelMix.new({ mix })` override a shortcut's defaults. A `mix` passed to the shortcut itself replaces those defaults and selects only the routes it enables, e.g. `kimiK3({ mix: { openrouter: true } })` uses only OpenRouter.
 
 ## Agent Usage Rules
 

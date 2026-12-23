@@ -783,13 +783,13 @@ describe('Token Usage Tracking', () => {
 
         try {
             const model = ModelMix.new()
-                .mimo25()
-                .mimo25pro({ mix: { mimo: true, openrouter: true } });
+                .mimo26flash()
+                .mimo26pro({ mix: { mimo: true, openrouter: true } });
 
             expect(model.models).to.have.length(3);
-            expect(model.models[0].key).to.equal('xiaomi/mimo-v2.5');
-            expect(model.models[1].key).to.equal('mimo-v2.5-pro');
-            expect(model.models[2].key).to.equal('xiaomi/mimo-v2.5-pro');
+            expect(model.models[0].key).to.equal('xiaomi/mimo-v2.6-flash');
+            expect(model.models[1].key).to.equal('mimo-v2.6-pro');
+            expect(model.models[2].key).to.equal('xiaomi/mimo-v2.6-pro');
 
             expect(model.models[0].provider).to.be.instanceOf(MixOpenRouter);
             expect(model.models[1].provider).to.be.instanceOf(MixMiMo);
@@ -855,8 +855,8 @@ describe('Token Usage Tracking', () => {
         delete process.env.MIMO_API_KEY;
 
         try {
-            expect(() => ModelMix.new().attach('mimo-v2.5', new MixMiMo())).to.throw('MIMO_API_KEY');
-            expect(() => ModelMix.new().mimo25({ mix: { mimo: true } })).to.throw('MIMO_API_KEY');
+            expect(() => ModelMix.new().attach('mimo-v2.6-pro', new MixMiMo())).to.throw('MIMO_API_KEY');
+            expect(() => ModelMix.new().mimo26pro({ mix: { mimo: true } })).to.throw('MIMO_API_KEY');
         } finally {
             if (originalMimoApiKey === undefined) delete process.env.MIMO_API_KEY;
             else process.env.MIMO_API_KEY = originalMimoApiKey;

@@ -1,8 +1,8 @@
-import { ModelMix } from '../dist/index.js';
+import { ModelMix, MixNVIDIA } from '../dist/index.js';
 try { process.loadEnvFile(); } catch { }
 
 const model = ModelMix.new()
-    .deepseekV4Flash({ mix: { nvidia: true } })
+    .attach('z-ai/glm-5.3-flash', new MixNVIDIA())
     .addText("Create exactly 5 characters for a narrative game.")
 
 const jsonResult = await model.json([], [{

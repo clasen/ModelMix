@@ -1,7 +1,7 @@
 const { expect } = require('chai');
 const sinon = require('sinon');
 const nock = require('nock');
-const { ModelMix } = require('../dist/index.js');
+const { ModelMix, MixOpenAI } = require('../dist/index.js');
 
 describe('Conversation History Tests', () => {
 
@@ -24,7 +24,7 @@ describe('Conversation History Tests', () => {
         });
 
         it('should add assistant response to message history after message()', async () => {
-            model.gpt5mini().addText('Hello');
+            model.attach('gpt-5.4-mini', new MixOpenAI()).addText('Hello');
 
             nock('https://api.openai.com')
                 .post('/v1/chat/completions')
@@ -73,7 +73,7 @@ describe('Conversation History Tests', () => {
             const model = ModelMix.new({
                 config: { debug: false, max_history: 10 }
             });
-            model.gpt5mini();
+            model.attach('gpt-5.4-mini', new MixOpenAI());
 
             // First turn
             model.addText('Capital of France?');
@@ -173,7 +173,7 @@ describe('Conversation History Tests', () => {
             const model = ModelMix.new({
                 config: { debug: false, max_history: 10 }
             });
-            model.gpt5mini();
+            model.attach('gpt-5.4-mini', new MixOpenAI());
 
             model.addText('First question');
 
@@ -220,7 +220,7 @@ describe('Conversation History Tests', () => {
             const model = ModelMix.new({
                 config: { debug: false, max_history: 20 }
             });
-            model.gpt5mini();
+            model.attach('gpt-5.4-mini', new MixOpenAI());
 
             const turns = [
                 { user: 'Question 1', assistant: 'Answer 1' },
@@ -265,7 +265,7 @@ describe('Conversation History Tests', () => {
             const model = ModelMix.new({
                 config: { debug: false } // max_history defaults to 0
             });
-            model.gpt5mini();
+            model.attach('gpt-5.4-mini', new MixOpenAI());
 
             model.addText('Question 1');
             nock('https://api.openai.com')
@@ -285,7 +285,7 @@ describe('Conversation History Tests', () => {
             const model = ModelMix.new({
                 config: { debug: false, max_history: 0 }
             });
-            model.gpt5mini();
+            model.attach('gpt-5.4-mini', new MixOpenAI());
 
             // First turn
             model.addText('Question 1');
@@ -324,7 +324,7 @@ describe('Conversation History Tests', () => {
             const model = ModelMix.new({
                 config: { debug: false, max_history: 2 }
             });
-            model.gpt5mini();
+            model.attach('gpt-5.4-mini', new MixOpenAI());
 
             // Turn 1
             model.addText('Question 1');
@@ -364,7 +364,7 @@ describe('Conversation History Tests', () => {
             const model = ModelMix.new({
                 config: { debug: false, max_history: 100 }
             });
-            model.gpt5mini();
+            model.attach('gpt-5.4-mini', new MixOpenAI());
 
             // Turn 1
             model.addText('Q1');
@@ -401,7 +401,7 @@ describe('Conversation History Tests', () => {
             const model = ModelMix.new({
                 config: { debug: false, max_history: -1 }
             });
-            model.gpt5mini();
+            model.attach('gpt-5.4-mini', new MixOpenAI());
 
             for (let i = 1; i <= 5; i++) {
                 model.addText(`Question ${i}`);
@@ -614,7 +614,7 @@ describe('Conversation History Tests', () => {
             const model = ModelMix.new({
                 config: { debug: false, max_history: 10 }
             });
-            model.gpt5mini().addText('Just one question');
+            model.attach('gpt-5.4-mini', new MixOpenAI()).addText('Just one question');
 
             nock('https://api.openai.com')
                 .post('/v1/chat/completions')
@@ -633,7 +633,7 @@ describe('Conversation History Tests', () => {
             const model = ModelMix.new({
                 config: { debug: false, max_history: 10 }
             });
-            model.gpt5mini().addText('Hello');
+            model.attach('gpt-5.4-mini', new MixOpenAI()).addText('Hello');
 
             nock('https://api.openai.com')
                 .post('/v1/chat/completions')
@@ -655,7 +655,7 @@ describe('Conversation History Tests', () => {
             const model = ModelMix.new({
                 config: { debug: false, max_history: 10 }
             });
-            model.gpt5mini();
+            model.attach('gpt-5.4-mini', new MixOpenAI());
 
             model.addText('Part 1');
             model.addText('Part 2');

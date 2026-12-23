@@ -1,7 +1,7 @@
 const { expect } = require('chai');
 const sinon = require('sinon');
 const nock = require('nock');
-const { ModelMix } = require('../dist/index.js');
+const { ModelMix, MixOpenAI } = require('../dist/index.js');
 
 describe('Image Processing and Multimodal Support Tests', () => {
 
@@ -39,8 +39,8 @@ describe('Image Processing and Multimodal Support Tests', () => {
         it('should handle base64 image data correctly', async () => {
             const base64Image = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAFUlEQVR42mP8z8BQz0AEYBxVSF+FABJADveWkH6oAAAAAElFTkSuQmCC';
 
-            // Use gpt5mini (chat/completions) - gpt52 uses Responses API which has different image format
-            model.gpt5mini()
+            // Use Chat Completions - gpt52 uses Responses API which has different image format
+            model.attach('gpt-5.4-mini', new MixOpenAI())
                 .addText('What do you see in this image?')
                 .addImageFromUrl(base64Image);
 

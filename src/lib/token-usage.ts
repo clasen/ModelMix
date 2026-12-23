@@ -90,8 +90,6 @@ const MODEL_PRICING: Record<string, ModelPricing> = {
     'openai/gpt-5.3-chat': { input: 1.75, cachedInput: 0.175, output: 14.00 },
     'gpt-5.1': { input: 1.25, cachedInput: 0.125, output: 10.00 },
     'gpt-5': { input: 1.25, cachedInput: 0.125, output: 10.00 },
-    'gpt-5-mini': { input: 0.25, cachedInput: 0.025, output: 2.00 },
-    'gpt-5-nano': { input: 0.05, cachedInput: 0.005, output: 0.40 },
     'gpt-4.1': { input: 2.00, cachedInput: 0.50, output: 8.00 },
     'gpt-4.1-mini': { input: 0.40, cachedInput: 0.10, output: 1.60 },
     'gpt-4.1-nano': { input: 0.10, cachedInput: 0.025, output: 0.40 },
@@ -113,7 +111,6 @@ const MODEL_PRICING: Record<string, ModelPricing> = {
     'claude-opus-4-7': { input: 5.00, cachedInput: 0.50, cacheWrite: 6.25, cacheWrite1h: 10.00, output: 25.00 },
     'claude-opus-4-6': { input: 5.00, cachedInput: 0.50, cacheWrite: 6.25, cacheWrite1h: 10.00, output: 25.00 },
     'claude-sonnet-4-6': { input: 3.00, cachedInput: 0.30, cacheWrite: 3.75, cacheWrite1h: 6.00, output: 15.00 },
-    'claude-sonnet-4-5-20250929': { input: 3.00, cachedInput: 0.30, cacheWrite: 3.75, cacheWrite1h: 6.00, output: 15.00 },
     'claude-haiku-5-5': { input: 0.10, cachedInput: 0.01, cacheWrite: 0.125, cacheWrite1h: 0.20, output: 0.50, longContext: HAIKU55_LONG_CONTEXT_PRICING },
     'claude-haiku-4-5-20251001': { input: 1.00, cachedInput: 0.10, cacheWrite: 1.25, cacheWrite1h: 2.00, output: 5.00 },
     // Google
@@ -142,21 +139,14 @@ const MODEL_PRICING: Record<string, ModelPricing> = {
     // Amazon
     'amazon/ergo-1.0': { input: 1.00, output: 3.00 },
     // Muse
-    'meta/muse-glimmer-30b': { input: 0.35, cachedInput: 0.04, output: 1.50 },
-    'accounts/fireworks/models/muse-glimmer-30b': { input: 0.35, cachedInput: 0.04, output: 1.50 },
+    'meta/muse-glimmer-30b': { input: 0.30, cachedInput: 0.04, output: 1.20 },
     'meta-models/Muse-Glimmer-30B': { input: 0.35, cachedInput: 0.04, output: 1.50 },
     'meta/muse-ember': { input: 0.10, cachedInput: 0.004, output: 0.50 },
     'meta/muse-wonder': { input: 4.00, cachedInput: 0.20, output: 20.00 },
     'meta/muse-spark-1.2': { input: 1.25, cachedInput: 0.15, output: 4.25 },
-    'meta/muse-spark-1.3-contributor': { input: 0.10, cachedInput: 0.002, output: 0.20 },
-    'meta/muse-spark-1.2-contributor': { input: 0.10, cachedInput: 0.002, output: 0.20 },
     'meta/muse-spark-1.3': { input: 1.25, cachedInput: 0.15, output: 4.25 },
     // Fireworks
-    'accounts/fireworks/models/deepseek-v4-flash': { input: 0.14, output: 0.28 },
-    'accounts/fireworks/models/deepseek-v4-pro': { input: 1.74, output: 3.48 },
-    'accounts/fireworks/models/deepseek-v4-pro-0813': { input: 1.32, cachedInput: 0.044, output: 3.96 },
-    'deepseek-ai/DeepSeek-V4-Flash': { input: 0.14, output: 0.28 },
-    'deepseek-ai/DeepSeek-V4-Pro': { input: 2.10, output: 4.40 },
+    'deepseek/deepseek-v4-pro': { input: 0.83669, cachedInput: 0.20, output: 1.544 },
     'deepseek/deepseek-v4-flash': { input: 0.09, output: 0.18 },
     'deepseek/deepseek-v4.1-flash': { input: 0.051, cachedInput: 0.018, output: 0.567 },
     'deepseek/deepseek-v4.1-flash-1017': { input: 0.036, cachedInput: 0.01, output: 0.50 },
@@ -165,7 +155,6 @@ const MODEL_PRICING: Record<string, ModelPricing> = {
     'deepseek/deepseek-v4-pro-0813': { input: 0.5808, cachedInput: 0.05808, output: 1.7424 },
     'accounts/fireworks/models/glm-4p7': { input: 0.55, output: 2.19 },
     'zai-org/GLM-5.2': { input: 1.40, cachedInput: 0.26, output: 4.40 },
-    'accounts/fireworks/models/glm-5p2': { input: 1.40, cachedInput: 0.14, output: 4.40 },
     'z-ai/glm-5.2': { input: 0.966, cachedInput: 0.1932, output: 3.036 },
     'z-ai/glm-5.3': { input: 1.40, cachedInput: 0.26, output: 4.40 },
     'z-ai/glm-5.3-flash': { input: 0.075, cachedInput: 0.015, output: 0.25 },
@@ -180,7 +169,6 @@ const MODEL_PRICING: Record<string, ModelPricing> = {
         output: 1.95,
         longContext: { inputThreshold: 256_000, inputMultiplier: 4, outputMultiplier: 2, inclusive: true }
     },
-    'accounts/fireworks/models/qwen3p7-plus': { input: 0.40, output: 1.60 },
     'qwen/qwen3.7-plus': {
         input: 0.32,
         cachedInput: 0.064,
@@ -195,25 +183,13 @@ const MODEL_PRICING: Record<string, ModelPricing> = {
     'qwen/qwen3.8-flash': { input: 0.16, cachedInput: 0.016, cacheWrite: 0.20, output: 0.47 },
     // MiniMax
     'MiniMax-M2.5': { input: 0.30, output: 1.20 },
-    'MiniMax-M2.7': { input: 0.30, output: 1.20 },
     'MiniMax-M3': { input: 0.30, output: 1.20 },
-    'minimax/minimax-m2.7': { input: 0.30, output: 1.20 },
     'minimax/minimax-m3': { input: 0.30, output: 1.20 },
     'minimax/minimax-m3.1-flash': { input: 0.075, cachedInput: 0.0075, output: 0.30 },
-    'minimaxai/minimax-m2.7': { input: 0.30, output: 1.20 },
-    'MiniMaxAI/MiniMax-M2.7': { input: 0.30, output: 1.20 },
-    'MiniMaxAI/MiniMax-M3': { input: 0.30, output: 1.20 },
-    'accounts/fireworks/models/minimax-m2p7': { input: 0.30, cachedInput: 0.059, output: 1.20 },
     'accounts/fireworks/models/minimax-m3': { input: 0.30, cachedInput: 0.059, output: 1.20 },
     // Perplexity
     'sonar': { input: 1.00, output: 1.00 },
     'sonar-pro': { input: 3.00, output: 15.00 },
-    // Hermes 4 (OpenRouter)
-    'nousresearch/hermes-4-70b': { input: 0.13, output: 0.40 },
-    'nousresearch/hermes-4-405b': { input: 1.00, output: 3.00 },
-    // Hermes 3 (Lambda/OpenRouter)
-    'Hermes-3-Llama-3.1-405B-FP8': { input: 0.80, output: 0.80 },
-    'nousresearch/hermes-3-llama-3.1-405b:free': { input: 0, output: 0 },
     // Kimi K2.5 (Together/Fireworks/OpenRouter)
     'moonshotai/Kimi-K2.5': { input: 0.50, output: 2.80 },
     'moonshotai/kimi-k2.5': { input: 0.50, output: 2.80 },
@@ -226,10 +202,6 @@ const MODEL_PRICING: Record<string, ModelPricing> = {
     'kimi-k3.1-pro': { input: 2.00, cachedInput: 0.20, output: 10.00 },
     'moonshotai/kimi-k3.1-pro': { input: 2.00, cachedInput: 0.20, output: 10.00 },
     'kimi-k3.1-pro-highspeed': { input: 4.00, cachedInput: 0.20, output: 20.00 },
-    // Kimi K2.7 Code
-    'moonshotai/Kimi-K2.7-Code': { input: 0.95, cachedInput: 0.19, output: 4.00 },
-    'accounts/fireworks/models/kimi-k2p7-code': { input: 0.95, cachedInput: 0.19, output: 4.00 },
-    'moonshotai/kimi-k2.7-code': { input: 0.71, cachedInput: 0.15, output: 3.50 },
     // GLM 4.7 (OpenRouter/Cerebras)
     'z-ai/glm-4.7': { input: 0.55, output: 2.19 },
     'zai-glm-4.7': { input: 0.55, output: 2.19 },

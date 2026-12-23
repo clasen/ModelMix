@@ -3,28 +3,6 @@ const nock = require('nock');
 const { ModelMix, MixFireworks, MixKimi, MixOpenRouter, MixTogether } = require('../dist/index.js');
 
 describe('Kimi Model Registration Tests', () => {
-    it('should register only Together Kimi K2.7 Code by default', () => {
-        const model = ModelMix.new();
-        model.kimiK27Code();
-
-        expect(model.models.map(({ key }) => key)).to.deep.equal(['moonshotai/Kimi-K2.7-Code']);
-        expect(model.models[0].provider).to.be.instanceOf(MixTogether);
-    });
-
-    it('should register every requested Kimi K2.7 Code provider', () => {
-        const model = ModelMix.new().kimiK27Code({
-            mix: { together: true, fireworks: true, openrouter: true }
-        });
-
-        expect(model.models.map(({ key }) => key)).to.deep.equal([
-            'moonshotai/Kimi-K2.7-Code',
-            'accounts/fireworks/models/kimi-k2p7-code',
-            'moonshotai/kimi-k2.7-code'
-        ]);
-        expect(model.models[1].provider).to.be.instanceOf(MixFireworks);
-        expect(model.models[2].provider).to.be.instanceOf(MixOpenRouter);
-    });
-
     it('should register Kimi K3 with the native Moonshot provider by default', () => {
         const originalMoonshotApiKey = process.env.MOONSHOT_API_KEY;
         process.env.MOONSHOT_API_KEY = 'test-moonshot-key';

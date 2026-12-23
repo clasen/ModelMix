@@ -3,7 +3,7 @@ const sinon = require('sinon');
 const nock = require('nock');
 const { execFileSync } = require('node:child_process');
 const path = require('node:path');
-const { ModelMix } = require('../dist/index.js');
+const { ModelMix, MixOpenAI } = require('../dist/index.js');
 const generateJsonSchema = require('../dist/schema.js');
 
 
@@ -626,7 +626,7 @@ describe('JSON Schema and Structured Output Tests', () => {
         it('sends a strict schema through Chat Completions', async () => {
             const bodies = mockOpenAI('/v1/chat/completions', testUtils.createMockResponse('openai', '{"name":"Ana"}'));
 
-            await ModelMix.new().gpt5mini().addText('A user').json({ name: 'Bob' }, {}, strict);
+            await ModelMix.new().attach('gpt-5.4-mini', new MixOpenAI()).addText('A user').json({ name: 'Bob' }, {}, strict);
 
             expect(bodies[0].response_format).to.deep.equal({
                 type: 'json_schema',
@@ -687,7 +687,7 @@ describe('JSON Schema and Structured Output Tests', () => {
             const bodies = mockOpenAI('/v1/chat/completions', testUtils.createMockResponse('openai', '{"n":1}'));
             const response_format = { type: 'json_schema', json_schema: { name: 'custom', schema: { type: 'object' } } };
 
-            await ModelMix.new().gpt5mini({ options: { response_format } }).addText('A number').message();
+            await ModelMix.new().attach('gpt-5.4-mini', new MixOpenAI({ options: { response_format } })).addText('A number').message();
 
             expect(bodies[0].response_format).to.deep.equal(response_format);
         });

@@ -1497,7 +1497,7 @@ export class ModelMix {
     /** @internal Run the fallback chain, then execute requested tools and repeat until the model answers. */
     async _executeProviderChain(execution: ExecutionState): Promise<ModelMixResult> {
         if (!this.models || this.models.length === 0) {
-            throw new Error('No models specified. Use methods like .gpt5mini(), .sonnet5() first.');
+            throw new Error('No models specified. Use methods like .gpt6luna(), .sonnet5() first.');
         }
 
         let { pluginRequest } = execution;
@@ -1639,7 +1639,7 @@ export class ModelMix {
             assertNoStoredSignal(model.provider?.options, 'provider.options');
         }
         if (this.plugins.length === 0 && (!this.models || this.models.length === 0)) {
-            throw new Error('No models specified. Use methods like .gpt5mini(), .sonnet5() first.');
+            throw new Error('No models specified. Use methods like .gpt6luna(), .sonnet5() first.');
         }
 
         const templateContext = createTemplateRenderContext(() => this._choiceRandom());
@@ -1830,8 +1830,6 @@ export class ModelMix {
 
 export interface ModelMix {
     // OpenAI
-    gpt5mini(args?: ModelAttachArgs): this;
-    gpt5nano(args?: ModelAttachArgs): this;
     gpt52(args?: ModelAttachArgs): this;
     gpt54(args?: ModelAttachArgs): this;
     gpt54mini(args?: ModelAttachArgs): this;
@@ -1867,7 +1865,6 @@ export interface ModelMix {
     sonnet55(args?: ModelAttachArgs): this;
     sonnet50(args?: ModelAttachArgs): this;
     sonnet5(args?: ModelAttachArgs): this;
-    sonnet45(args?: ModelAttachArgs): this;
     haiku55(args?: ModelAttachArgs): this;
     haiku45(args?: ModelAttachArgs): this;
 
@@ -1899,28 +1896,19 @@ export interface ModelMix {
     museEmber10(args?: ModelAttachArgs): this;
     museWonder10(args?: ModelAttachArgs): this;
     museSpark12(args?: ModelAttachArgs): this;
-    museSpark12c(args?: ModelAttachArgs): this;
     museSpark13(args?: ModelAttachArgs): this;
-    museSpark13c(args?: ModelAttachArgs): this;
     qwen35397b(args?: ModelAttachArgs): this;
     qwen36plus(args?: ModelAttachArgs): this;
     qwen37plus(args?: ModelAttachArgs): this;
     qwen38max(args?: ModelAttachArgs): this;
     qwen3827b(args?: ModelAttachArgs): this;
     qwen38flash(args?: ModelAttachArgs): this;
-    hermes470b(args?: ModelAttachArgs): this;
-    hermes4405b(args?: ModelAttachArgs): this;
-    hermes3(args?: ModelAttachArgs): this;
-    kimiK27Code(args?: ModelAttachArgs): this;
     kimiK3(args?: ModelAttachArgs): this;
     kimiK31Pro(args?: ModelAttachArgs): this;
     kimiK31ProHighspeed(args?: ModelAttachArgs): this;
-    minimaxM27(args?: ModelAttachArgs): this;
     minimaxM3(args?: ModelAttachArgs): this;
     /** MiniMax M3.1 Flash; the default native route requires a MiniMax Token Plan key in MINIMAX_API_KEY. */
     minimaxM31Flash(args?: ModelAttachArgs): this;
-    mimo25(args?: ModelAttachArgs): this;
-    mimo25pro(args?: ModelAttachArgs): this;
     mimo26pro(args?: ModelAttachArgs): this;
     mimo26flash(args?: ModelAttachArgs): this;
     deepseekV4Pro(args?: ModelAttachArgs): this;

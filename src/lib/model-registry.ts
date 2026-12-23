@@ -1,5 +1,4 @@
 import {
-    MixOpenAI,
     MixOpenAIResponses,
     MixOpenAIWebSocket,
     MixOpenRouter,
@@ -58,8 +57,6 @@ const MIX_ROUTE_PROVIDERS: Record<MixRoute, ProviderConstructor> = {
  * - `alias`: another shortcut with the same behavior.
  */
 export const MODEL_SHORTCUTS: Record<string, ModelShortcutSpec> = {
-    gpt5mini: { provider: MixOpenAI, key: 'gpt-5-mini', routes: { openrouter: 'openai/gpt-5-mini' } },
-    gpt5nano: { provider: MixOpenAI, key: 'gpt-5-nano', routes: { openrouter: 'openai/gpt-5-nano' } },
     gpt52: { provider: MixOpenAIResponses, key: 'gpt-5.2', routes: { openrouter: 'openai/gpt-5.2' } },
     gpt54: { provider: MixOpenAIResponses, key: 'gpt-5.4', routes: { openrouter: 'openai/gpt-5.4' } },
     gpt54mini: { provider: MixOpenAIResponses, key: 'gpt-5.4-mini', routes: { openrouter: 'openai/gpt-5.4-mini' } },
@@ -100,7 +97,6 @@ export const MODEL_SHORTCUTS: Record<string, ModelShortcutSpec> = {
     sonnet55: { provider: MixAnthropic, key: 'claude-sonnet-5-5' },
     sonnet50: { provider: MixAnthropic, key: 'claude-sonnet-5' },
     sonnet5: { alias: 'sonnet50' },
-    sonnet45: { provider: MixAnthropic, key: 'claude-sonnet-4-5-20250929' },
     haiku55: { provider: MixAnthropic, key: 'claude-haiku-5-5' },
     haiku45: { provider: MixAnthropic, key: 'claude-haiku-4-5-20251001' },
 
@@ -124,10 +120,8 @@ export const MODEL_SHORTCUTS: Record<string, ModelShortcutSpec> = {
     ergo10: { provider: MixOpenRouter, key: 'amazon/ergo-1.0' },
 
     museGlimmer30b: {
-        defaultMix: { fireworks: true },
+        defaultMix: { openrouter: true },
         routes: {
-            nvidia: 'meta/muse-glimmer-30b',
-            fireworks: 'accounts/fireworks/models/muse-glimmer-30b',
             openrouter: 'meta/muse-glimmer-30b',
             together: 'meta-models/Muse-Glimmer-30B'
         }
@@ -135,9 +129,7 @@ export const MODEL_SHORTCUTS: Record<string, ModelShortcutSpec> = {
     museEmber10: { provider: MixOpenRouter, key: 'meta/muse-ember' },
     museWonder10: { provider: MixOpenRouter, key: 'meta/muse-wonder' },
     museSpark12: { provider: MixOpenRouter, key: 'meta/muse-spark-1.2' },
-    museSpark12c: { provider: MixOpenRouter, key: 'meta/muse-spark-1.2-contributor' },
     museSpark13: { provider: MixOpenRouter, key: 'meta/muse-spark-1.3' },
-    museSpark13c: { provider: MixOpenRouter, key: 'meta/muse-spark-1.3-contributor' },
 
     qwen35397b: { provider: MixOpenRouter, key: 'qwen/qwen3.5-397b-a17b' },
     qwen36plus: {
@@ -149,9 +141,8 @@ export const MODEL_SHORTCUTS: Record<string, ModelShortcutSpec> = {
         }
     },
     qwen37plus: {
-        defaultMix: { fireworks: true },
+        defaultMix: { openrouter: true },
         routes: {
-            fireworks: 'accounts/fireworks/models/qwen3p7-plus',
             openrouter: 'qwen/qwen3.7-plus',
             together: 'Qwen/Qwen3.7-Plus'
         }
@@ -166,24 +157,6 @@ export const MODEL_SHORTCUTS: Record<string, ModelShortcutSpec> = {
     qwen3827b: { provider: MixOpenRouter, key: 'qwen/qwen3.8-27b' },
     qwen38flash: { provider: MixOpenRouter, key: 'qwen/qwen3.8-flash' },
 
-    hermes470b: { provider: MixOpenRouter, key: 'nousresearch/hermes-4-70b' },
-    hermes4405b: { provider: MixOpenRouter, key: 'nousresearch/hermes-4-405b' },
-    hermes3: {
-        defaultMix: { openrouter: true },
-        routes: {
-            lambda: 'Hermes-3-Llama-3.1-405B-FP8',
-            openrouter: 'nousresearch/hermes-3-llama-3.1-405b:free'
-        }
-    },
-
-    kimiK27Code: {
-        defaultMix: { together: true },
-        routes: {
-            together: 'moonshotai/Kimi-K2.7-Code',
-            fireworks: 'accounts/fireworks/models/kimi-k2p7-code',
-            openrouter: 'moonshotai/kimi-k2.7-code'
-        }
-    },
     kimiK3: {
         defaultMix: { moonshot: true },
         routes: {
@@ -202,23 +175,12 @@ export const MODEL_SHORTCUTS: Record<string, ModelShortcutSpec> = {
     },
     kimiK31ProHighspeed: { provider: MixKimi, key: 'kimi-k3.1-pro-highspeed' },
 
-    minimaxM27: {
-        defaultMix: { minimax: true },
-        routes: {
-            nvidia: 'minimaxai/minimax-m2.7',
-            fireworks: 'accounts/fireworks/models/minimax-m2p7',
-            openrouter: 'minimax/minimax-m2.7',
-            minimax: 'MiniMax-M2.7',
-            together: 'MiniMaxAI/MiniMax-M2.7'
-        }
-    },
     minimaxM3: {
         defaultMix: { minimax: true },
         routes: {
             fireworks: 'accounts/fireworks/models/minimax-m3',
             openrouter: 'minimax/minimax-m3',
-            minimax: 'MiniMax-M3',
-            together: 'MiniMaxAI/MiniMax-M3'
+            minimax: 'MiniMax-M3'
         }
     },
     minimaxM31Flash: {
@@ -228,14 +190,6 @@ export const MODEL_SHORTCUTS: Record<string, ModelShortcutSpec> = {
             openrouter: 'minimax/minimax-m3.1-flash'
         }
     },
-    mimo25: {
-        defaultMix: { openrouter: true },
-        routes: { mimo: 'mimo-v2.5', openrouter: 'xiaomi/mimo-v2.5' }
-    },
-    mimo25pro: {
-        defaultMix: { openrouter: true },
-        routes: { mimo: 'mimo-v2.5-pro', openrouter: 'xiaomi/mimo-v2.5-pro' }
-    },
     mimo26pro: {
         defaultMix: { openrouter: true },
         routes: { mimo: 'mimo-v2.6-pro', openrouter: 'xiaomi/mimo-v2.6-pro' }
@@ -243,24 +197,8 @@ export const MODEL_SHORTCUTS: Record<string, ModelShortcutSpec> = {
     mimo26flash: { provider: MixOpenRouter, key: 'xiaomi/mimo-v2.6-flash' },
 
     deepseekPro: { provider: MixOpenRouter, key: 'deepseek/deepseek-v4-pro-0813' },
-    deepseekV4Pro: {
-        defaultMix: { fireworks: true },
-        routes: {
-            nvidia: 'deepseek-ai/deepseek-v4-pro',
-            fireworks: 'accounts/fireworks/models/deepseek-v4-pro-0813',
-            openrouter: 'deepseek/deepseek-v4-pro',
-            together: 'deepseek-ai/DeepSeek-V4-Pro'
-        }
-    },
-    deepseekV4Flash: {
-        defaultMix: { fireworks: true },
-        routes: {
-            nvidia: 'deepseek-ai/deepseek-v4-flash',
-            fireworks: 'accounts/fireworks/models/deepseek-v4-flash',
-            openrouter: 'deepseek/deepseek-v4-flash',
-            together: 'deepseek-ai/DeepSeek-V4-Flash'
-        }
-    },
+    deepseekV4Pro: { provider: MixOpenRouter, key: 'deepseek/deepseek-v4-pro' },
+    deepseekV4Flash: { provider: MixOpenRouter, key: 'deepseek/deepseek-v4-flash' },
     deepseekV41Flash: {
         defaultMix: { deepseek: true },
         routes: {
@@ -274,7 +212,6 @@ export const MODEL_SHORTCUTS: Record<string, ModelShortcutSpec> = {
         defaultMix: { together: true },
         routes: {
             together: 'zai-org/GLM-5.2',
-            fireworks: 'accounts/fireworks/models/glm-5p2',
             openrouter: 'z-ai/glm-5.2'
         }
     },

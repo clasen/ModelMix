@@ -2,7 +2,7 @@ import { ModelMix } from '../dist/index.js';
 try { process.loadEnvFile(); } catch {}
 
 const ai = ModelMix.new({ config: { debug: 2 } })
-    .kimiK27Code()
+    .kimiK3()
     .GLM52()
     .addText('What is the capital of France?');
 

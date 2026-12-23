@@ -5,9 +5,7 @@ const {
     MixFireworks,
     MixMiMo,
     MixMiniMax,
-    MixNVIDIA,
-    MixOpenRouter,
-    MixTogether
+    MixOpenRouter
 } = require('../dist/index.js');
 
 describe('Provider expansion regressions', () => {
@@ -16,11 +14,11 @@ describe('Provider expansion regressions', () => {
         process.env.MINIMAX_API_KEY = 'test-minimax-key';
 
         try {
-            const kimi = ModelMix.new().kimiK27Code();
-            const minimax = ModelMix.new().minimaxM27();
+            const kimi = ModelMix.new().kimiK3();
+            const minimax = ModelMix.new().minimaxM3();
 
             expect(kimi.models.some(({ provider }) => provider instanceof MixOpenRouter)).to.equal(false);
-            expect(minimax.models.map(({ key }) => key)).to.deep.equal(['MiniMax-M2.7']);
+            expect(minimax.models.map(({ key }) => key)).to.deep.equal(['MiniMax-M3']);
             expect(minimax.models[0].provider).to.be.instanceOf(MixMiniMax);
         } finally {
             if (originalMiniMaxApiKey === undefined) delete process.env.MINIMAX_API_KEY;
@@ -28,55 +26,27 @@ describe('Provider expansion regressions', () => {
         }
     });
 
-    it('should retain every enabled Muse Glimmer 30B provider, including shared model keys', () => {
-        const model = ModelMix.new().museGlimmer30b({
-            mix: {
-                nvidia: true,
-                fireworks: true,
-                together: true,
-                openrouter: true
-            }
-        });
-
-        expect(model.models.map(({ key }) => key)).to.deep.equal([
-            'meta/muse-glimmer-30b',
-            'accounts/fireworks/models/muse-glimmer-30b',
-            'meta/muse-glimmer-30b',
-            'meta-models/Muse-Glimmer-30B'
-        ]);
-        expect(model.models[0].provider).to.be.instanceOf(MixNVIDIA);
-        expect(model.models[1].provider).to.be.instanceOf(MixFireworks);
-        expect(model.models[2].provider).to.be.instanceOf(MixOpenRouter);
-        expect(model.models[3].provider).to.be.instanceOf(MixTogether);
-    });
-
-    it('should retain every enabled MiniMax M2.7 provider in fallback order', () => {
+    it('should retain every enabled MiniMax M3 provider in fallback order', () => {
         const originalMiniMaxApiKey = process.env.MINIMAX_API_KEY;
         process.env.MINIMAX_API_KEY = 'test-minimax-key';
 
         try {
-            const model = ModelMix.new().minimaxM27({
+            const model = ModelMix.new().minimaxM3({
                 mix: {
-                    nvidia: true,
                     fireworks: true,
                     openrouter: true,
-                    minimax: true,
-                    together: true
+                    minimax: true
                 }
             });
 
             expect(model.models.map(({ key }) => key)).to.deep.equal([
-                'minimaxai/minimax-m2.7',
-                'accounts/fireworks/models/minimax-m2p7',
-                'minimax/minimax-m2.7',
-                'MiniMax-M2.7',
-                'MiniMaxAI/MiniMax-M2.7'
+                'accounts/fireworks/models/minimax-m3',
+                'minimax/minimax-m3',
+                'MiniMax-M3'
             ]);
-            expect(model.models[0].provider).to.be.instanceOf(MixNVIDIA);
-            expect(model.models[1].provider).to.be.instanceOf(MixFireworks);
-            expect(model.models[2].provider).to.be.instanceOf(MixOpenRouter);
-            expect(model.models[3].provider).to.be.instanceOf(MixMiniMax);
-            expect(model.models[4].provider).to.be.instanceOf(MixTogether);
+            expect(model.models[0].provider).to.be.instanceOf(MixFireworks);
+            expect(model.models[1].provider).to.be.instanceOf(MixOpenRouter);
+            expect(model.models[2].provider).to.be.instanceOf(MixMiniMax);
         } finally {
             if (originalMiniMaxApiKey === undefined) delete process.env.MINIMAX_API_KEY;
             else process.env.MINIMAX_API_KEY = originalMiniMaxApiKey;

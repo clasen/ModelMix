@@ -144,7 +144,7 @@ describe('Provider Fallback Chain Tests', () => {
             const fetch = sinon.stub(global, 'fetch');
             fetch.onFirstCall().resolves(new Response(JSON.stringify({ choices: [{ finish_reason: null, message: { content: '', reasoning: 'partial' } }] })));
             fetch.onSecondCall().resolves(new Response(JSON.stringify({ choices: [{ finish_reason: 'stop', message: { content: 'fallback' } }] })));
-            const model = ModelMix.new().deepseekV41Flash().gpt5mini().addText('test');
+            const model = ModelMix.new().deepseekV41Flash().attach('gpt-5.4-mini', new MixOpenAI()).addText('test');
             expect((await model.raw()).message).to.equal('fallback');
             expect(fetch.callCount).to.equal(2);
         });
@@ -242,8 +242,6 @@ describe('Provider Fallback Chain Tests', () => {
                 ['gpt61terra', 'gpt-6.1-terra', 'openai/gpt-6.1-terra', MixOpenAIResponses],
                 ['gpt6sol', 'gpt-6-sol', 'openai/gpt-6-sol', MixOpenAIResponses],
                 ['gpt6luna', 'gpt-6-luna', 'openai/gpt-6-luna', MixOpenAIResponses],
-                ['gpt5mini', 'gpt-5-mini', 'openai/gpt-5-mini', MixOpenAI],
-                ['gpt5nano', 'gpt-5-nano', 'openai/gpt-5-nano', MixOpenAI],
                 ['gpt52', 'gpt-5.2', 'openai/gpt-5.2', MixOpenAIResponses],
                 ['gpt54', 'gpt-5.4', 'openai/gpt-5.4', MixOpenAIResponses],
                 ['gpt54mini', 'gpt-5.4-mini', 'openai/gpt-5.4-mini', MixOpenAIResponses],
@@ -274,10 +272,10 @@ describe('Provider Fallback Chain Tests', () => {
                 .gpt56sol({ mix: { openrouter: false } });
             expect(locallyDisabled.models.map(({ key }) => key)).to.deep.equal(['gpt-5.6-sol']);
 
-            const inherited = ModelMix.new({ mix: { openrouter: true } }).new().gpt5mini();
+            const inherited = ModelMix.new({ mix: { openrouter: true } }).new().gpt54mini();
             expect(inherited.models.map(({ key }) => key)).to.deep.equal([
-                'gpt-5-mini',
-                'openai/gpt-5-mini'
+                'gpt-5.4-mini',
+                'openai/gpt-5.4-mini'
             ]);
         });
 
@@ -431,7 +429,7 @@ describe('Provider Fallback Chain Tests', () => {
         });
 
         it('should use primary provider when available', async () => {
-            model.gpt5mini().sonnet5().addText('Hello');
+            model.attach('gpt-5.4-mini', new MixOpenAI()).sonnet5().addText('Hello');
 
             // Mock successful OpenAI response
             nock('https://api.openai.com')
@@ -451,7 +449,7 @@ describe('Provider Fallback Chain Tests', () => {
         });
 
         it('should fallback to secondary provider when primary fails', async () => {
-            model.gpt5mini().sonnet5().addText('Hello');
+            model.attach('gpt-5.4-mini', new MixOpenAI()).sonnet5().addText('Hello');
 
             // Mock failed OpenAI response (GPT-5 mini)
             nock('https://api.openai.com')
@@ -532,7 +530,7 @@ describe('Provider Fallback Chain Tests', () => {
             let openAIRequest;
             let anthropicRequest;
             model
-                .gpt5mini()
+                .attach('gpt-5.4-mini', new MixOpenAI())
                 .haiku45({ options: { cache_control: { type: 'ephemeral' } } })
                 .addText('Stable prefix', { cache: { breakpoint: true } })
                 .addText('Variable request');
@@ -565,7 +563,7 @@ describe('Provider Fallback Chain Tests', () => {
         });
 
         it('should cascade through multiple fallbacks', async () => {
-            model.gpt5mini().sonnet5().gemini37flash().addText('Hello');
+            model.attach('gpt-5.4-mini', new MixOpenAI()).sonnet5().gemini37flash().addText('Hello');
 
             // Mock failed OpenAI response
             nock('https://api.openai.com')
@@ -596,7 +594,7 @@ describe('Provider Fallback Chain Tests', () => {
         });
 
         it('should throw error when all providers fail', async () => {
-            model.gpt5mini().sonnet5().addText('Hello');
+            model.attach('gpt-5.4-mini', new MixOpenAI()).sonnet5().addText('Hello');
 
             // Mock all providers failing
             nock('https://api.openai.com')
@@ -626,7 +624,7 @@ describe('Provider Fallback Chain Tests', () => {
         });
 
         it('should fallback from OpenAI to Anthropic', async () => {
-            model.gpt5mini().sonnet5().addText('Test message');
+            model.attach('gpt-5.4-mini', new MixOpenAI()).sonnet5().addText('Test message');
 
             // Mock OpenAI failure
             nock('https://api.openai.com')
@@ -675,7 +673,7 @@ describe('Provider Fallback Chain Tests', () => {
         });
 
         it('should handle network timeout fallback', async () => {
-            model.gpt5mini().sonnet5().addText('Hello');
+            model.attach('gpt-5.4-mini', new MixOpenAI()).sonnet5().addText('Hello');
 
             // Mock timeout error on first provider (using 408 Request Timeout)
             nock('https://api.openai.com')
@@ -709,7 +707,7 @@ describe('Provider Fallback Chain Tests', () => {
 
         it('should handle JSON fallback correctly', async () => {
             const schema = { name: 'Alice', age: 30 };
-            model.gpt5mini().sonnet5().addText('Generate user data');
+            model.attach('gpt-5.4-mini', new MixOpenAI()).sonnet5().addText('Generate user data');
 
             // Mock OpenAI failure
             nock('https://api.openai.com')
@@ -735,7 +733,7 @@ describe('Provider Fallback Chain Tests', () => {
         });
 
         it('should preserve message history through fallbacks', async () => {
-            model.gpt5mini().sonnet5()
+            model.attach('gpt-5.4-mini', new MixOpenAI()).sonnet5()
                 .addText('First message')
                 .addText('Second message');
 
@@ -779,7 +777,7 @@ describe('Provider Fallback Chain Tests', () => {
                 config: { debug: false, retry: { enabled: false } }
             });
 
-            model.gpt5mini().sonnet5().addText('Hello');
+            model.attach('gpt-5.4-mini', new MixOpenAI()).sonnet5().addText('Hello');
 
             nock('https://api.openai.com')
                 .post('/v1/chat/completions')
@@ -803,7 +801,7 @@ describe('Provider Fallback Chain Tests', () => {
                 config: { debug: false, retry: { enabled: true, retries: 2, baseDelayMs: 0, maxDelayMs: 0 } }
             });
 
-            model.gpt5mini().addText('Hello');
+            model.attach('gpt-5.4-mini', new MixOpenAI()).addText('Hello');
 
             nock('https://api.openai.com')
                 .post('/v1/chat/completions')
@@ -827,7 +825,7 @@ describe('Provider Fallback Chain Tests', () => {
                 config: { debug: false, retry: { enabled: true, retries: 2, baseDelayMs: 0, maxDelayMs: 0 } }
             });
 
-            model.gpt5mini().sonnet5().addText('Hello');
+            model.attach('gpt-5.4-mini', new MixOpenAI()).sonnet5().addText('Hello');
 
             nock('https://api.openai.com')
                 .post('/v1/chat/completions')
@@ -851,7 +849,7 @@ describe('Provider Fallback Chain Tests', () => {
                 config: { debug: false, retry: { enabled: true, retries: 1, baseDelayMs: 0, maxDelayMs: 0 } }
             });
 
-            model.gpt5mini().sonnet5().addText('Hello');
+            model.attach('gpt-5.4-mini', new MixOpenAI()).sonnet5().addText('Hello');
 
             nock('https://api.openai.com')
                 .post('/v1/chat/completions')
@@ -880,8 +878,8 @@ describe('Provider Fallback Chain Tests', () => {
             });
 
             // Configure with custom temperature for fallback
-            model.gpt5mini({ options: { temperature: 0.6 } })
-                 .sonnet45({ options: { temperature: 0.7 } })
+            model.attach('gpt-5.4-mini', new MixOpenAI({ options: { temperature: 0.6 } }))
+                 .haiku45({ options: { temperature: 0.7 } })
                  .addText('Creative response');
 
             // Mock first provider failure
@@ -913,7 +911,7 @@ describe('Provider Fallback Chain Tests', () => {
                 config: { debug: false }
             });
 
-            model.gpt5mini({ options: { max_tokens: 100 } })
+            model.attach('gpt-5.4-mini', new MixOpenAI({ options: { max_tokens: 100 } }))
                 .sonnet5({ options: { max_tokens: 200 } })
                 .addText('Generate text');
 
@@ -1032,7 +1030,7 @@ describe('Provider Fallback Chain Tests', () => {
         });
 
         it('should provide detailed error information when all fallbacks fail', async () => {
-            model.gpt5mini().sonnet5().gemini37flash().addText('Test');
+            model.attach('gpt-5.4-mini', new MixOpenAI()).sonnet5().gemini37flash().addText('Test');
 
             // Mock all providers failing with different errors
             nock('https://api.openai.com')
@@ -1057,7 +1055,7 @@ describe('Provider Fallback Chain Tests', () => {
         });
 
         it('should handle malformed responses in fallback', async () => {
-            model.gpt5mini().sonnet5().addText('Test');
+            model.attach('gpt-5.4-mini', new MixOpenAI()).sonnet5().addText('Test');
 
             // Mock malformed response from first provider
             nock('https://api.openai.com')

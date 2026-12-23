@@ -2,8 +2,6 @@ const { expect } = require('chai');
 const nock = require('nock');
 const {
     ModelMix,
-    MixFireworks,
-    MixNVIDIA,
     MixOpenRouter,
     MixTogether
 } = require('../dist/index.js');
@@ -31,29 +29,25 @@ describe('Muse Model Registration Tests', () => {
         api.done();
     });
 
-    it('registers only Fireworks by default', () => {
+    it('registers only OpenRouter by default', () => {
         const model = ModelMix.new().museGlimmer30b();
 
         expect(model.models.map(({ key }) => key)).to.deep.equal([
-            'accounts/fireworks/models/muse-glimmer-30b'
+            'meta/muse-glimmer-30b'
         ]);
-        expect(model.models[0].provider).to.be.instanceOf(MixFireworks);
+        expect(model.models[0].provider).to.be.instanceOf(MixOpenRouter);
     });
 
     it('registers every supported provider in fallback order', () => {
         const model = ModelMix.new().museGlimmer30b({
-            mix: { nvidia: true, fireworks: true, openrouter: true, together: true }
+            mix: { openrouter: true, together: true }
         });
 
         expect(model.models.map(({ key }) => key)).to.deep.equal([
             'meta/muse-glimmer-30b',
-            'accounts/fireworks/models/muse-glimmer-30b',
-            'meta/muse-glimmer-30b',
             'meta-models/Muse-Glimmer-30B'
         ]);
         expect(model.models.map(({ provider }) => provider.constructor)).to.deep.equal([
-            MixNVIDIA,
-            MixFireworks,
             MixOpenRouter,
             MixTogether
         ]);
@@ -62,20 +56,15 @@ describe('Muse Model Registration Tests', () => {
     it('calculates cached input pricing for every provider model ID', () => {
         const usage = { input: 1_000_000, cached: 250_000, output: 1_000_000 };
 
-        for (const key of [
-            'meta/muse-glimmer-30b',
-            'accounts/fireworks/models/muse-glimmer-30b',
-            'meta-models/Muse-Glimmer-30B'
-        ]) {
-            expect(ModelMix.calculateCost(key, usage)).to.equal(1.7725);
-        }
+        expect(ModelMix.calculateCost('meta/muse-glimmer-30b', usage)).to.be.closeTo(1.435, 1e-10);
+        expect(ModelMix.calculateCost('meta-models/Muse-Glimmer-30B', usage)).to.equal(1.7725);
     });
 
     it('supports Muse Glimmer 30B in chain()', () => {
         const model = ModelMix.new().chain('museGlimmer30b');
 
         expect(model.models.map(({ key }) => key)).to.deep.equal([
-            'accounts/fireworks/models/muse-glimmer-30b'
+            'meta/muse-glimmer-30b'
         ]);
     });
 
@@ -95,9 +84,7 @@ describe('Muse Model Registration Tests', () => {
         ['museEmber10', 'meta/muse-ember'],
         ['museWonder10', 'meta/muse-wonder'],
         ['museSpark12', 'meta/muse-spark-1.2'],
-        ['museSpark12c', 'meta/muse-spark-1.2-contributor'],
-        ['museSpark13', 'meta/muse-spark-1.3'],
-        ['museSpark13c', 'meta/muse-spark-1.3-contributor']
+        ['museSpark13', 'meta/muse-spark-1.3']
     ]) {
         it(`registers ${shortcut} directly and through chain()`, () => {
             const direct = ModelMix.new()[shortcut]({

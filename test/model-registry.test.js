@@ -58,8 +58,8 @@ describe('Model registry', () => {
 
     describe('mix resolution', () => {
         it('lets ModelMix.new({ mix }) override shortcut defaults', () => {
-            const model = ModelMix.new({ mix: { together: false, openrouter: true } }).kimiK27Code();
-            expect(keys(model)).to.deep.equal(['moonshotai/kimi-k2.7-code']);
+            const model = ModelMix.new({ mix: { moonshot: false, openrouter: true } }).kimiK3();
+            expect(keys(model)).to.deep.equal(['moonshotai/kimi-k3']);
             expect(model.models[0].provider).to.be.instanceOf(MixOpenRouter);
         });
 
@@ -70,16 +70,16 @@ describe('Model registry', () => {
         });
 
         it('keeps instance flags on models derived with new()', () => {
-            const model = ModelMix.new({ mix: { together: false, fireworks: true } }).new().kimiK27Code();
-            expect(keys(model)).to.deep.equal(['accounts/fireworks/models/kimi-k2p7-code']);
+            const model = ModelMix.new({ mix: { moonshot: false, fireworks: true } }).new().kimiK3();
+            expect(keys(model)).to.deep.equal(['accounts/fireworks/models/kimi-k3']);
             expect(model.models[0].provider).to.be.instanceOf(MixFireworks);
         });
 
         it('treats a call-level mix as the exact route selection', () => {
-            expect(keys(ModelMix.new().kimiK27Code({ mix: { openrouter: true } })))
-                .to.deep.equal(['moonshotai/kimi-k2.7-code']);
-            expect(keys(ModelMix.new().kimiK27Code({ mix: { fireworks: true, together: true } })))
-                .to.deep.equal(['moonshotai/Kimi-K2.7-Code', 'accounts/fireworks/models/kimi-k2p7-code']);
+            expect(keys(ModelMix.new().kimiK3({ mix: { openrouter: true } })))
+                .to.deep.equal(['moonshotai/kimi-k3']);
+            expect(keys(ModelMix.new().kimiK3({ mix: { fireworks: true, together: true } })))
+                .to.deep.equal(['accounts/fireworks/models/kimi-k3', 'moonshotai/Kimi-K3']);
         });
 
         it('keeps the official Anthropic route for Fable 5.1 unless disabled', () => {
@@ -92,7 +92,7 @@ describe('Model registry', () => {
         it('reports library defaults on instance.mix without overriding shortcut defaults', () => {
             const model = ModelMix.new();
             expect(model.mix).to.include({ openrouter: false, together: false, lambda: false });
-            expect(keys(model.kimiK27Code())).to.deep.equal(['moonshotai/Kimi-K2.7-Code']);
+            expect(keys(model.kimiK3())).to.deep.equal(['kimi-k3']);
         });
     });
 
@@ -129,10 +129,10 @@ describe('API key checks', () => {
 
     it('reports every missing key of a chain in one error and attaches nothing', () => {
         withoutEnv(['FIREWORKS_API_KEY', 'TOGETHER_API_KEY', 'ANTHROPIC_API_KEY'], () => {
-            const model = ModelMix.new().gpt5nano();
+            const model = ModelMix.new().gpt54nano();
             let error;
             try {
-                model.chain('deepseekV4Pro', 'GLM52', 'sonnet55');
+                model.chain('qwen38max', 'GLM52', 'sonnet55');
             } catch (caught) {
                 error = caught;
             }
@@ -147,21 +147,21 @@ describe('API key checks', () => {
             expect(error.message).to.include('FIREWORKS_API_KEY')
                 .and.to.include('TOGETHER_API_KEY')
                 .and.to.include('ANTHROPIC_API_KEY');
-            expect(keys(model)).to.deep.equal(['gpt-5-nano']);
+            expect(keys(model)).to.deep.equal(['gpt-5.4-nano']);
         });
     });
 
     it('checks every route a multi-provider shortcut selects', () => {
         withoutEnv(['FIREWORKS_API_KEY'], () => {
             const model = ModelMix.new();
-            expect(() => model.kimiK27Code({ mix: { fireworks: true, together: true } })).to.throw(/FIREWORKS_API_KEY/);
+            expect(() => model.kimiK3({ mix: { fireworks: true, together: true } })).to.throw(/FIREWORKS_API_KEY/);
             expect(model.models).to.have.length(0);
         });
     });
 
     it('accepts config.apiKey instead of the environment variable', () => {
         withoutEnv(['FIREWORKS_API_KEY'], () => {
-            const model = ModelMix.new().deepseekV4Pro({ config: { apiKey: 'fw-inline-key' } });
+            const model = ModelMix.new().qwen38max({ config: { apiKey: 'fw-inline-key' } });
             expect(model.models[0].provider.config.apiKey).to.equal('fw-inline-key');
         });
     });
@@ -171,7 +171,7 @@ describe('API key checks', () => {
         nock.disableNetConnect();
         try {
             const error = await provider.create({
-                options: { model: 'accounts/fireworks/models/kimi-k2p7-code', messages: [] },
+                options: { model: 'accounts/fireworks/models/kimi-k3', messages: [] },
                 config: {}
             }).then(() => null, caught => caught);
             expect(error.code).to.equal('MISSING_API_KEY');

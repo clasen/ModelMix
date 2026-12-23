@@ -149,7 +149,7 @@ console.log(ETH.price);
 **This example chains two multi-provider shortcuts. Each one registers its default provider and accepts additional providers through `mix`; if one model fails, ModelMix automatically falls back to the next model in the chain.**
 ```javascript
 ModelMix.new()
-  .kimiK27Code()
+  .kimiK3()
   .GLM52()
   .addText('What is the capital of France?');
 ```
@@ -185,8 +185,6 @@ ModelMix provides convenient shorthand methods for quickly accessing different A
 | `gpt54nano()` | OpenAI | gpt-5.4-nano | [\$0.20][1] | [\$1.25][1] |
 | `gpt54pro()` | OpenAI | gpt-5.4-pro | [\$30.00][1] | [\$180.00][1] |
 | `gpt52()` | OpenAI | gpt-5.2 | [\$1.75][1] | [\$14.00][1] |
-| `gpt5mini()` | OpenAI | gpt-5-mini | [\$0.25][1] | [\$2.00][1] |
-| `gpt5nano()` | OpenAI | gpt-5-nano | [\$0.05][1] | [\$0.40][1] |
 | `fable52()` | Anthropic | claude-fable-5-2 | [\$8.00][2] | [\$40.00][2] |
 | `fable51()` | Anthropic | claude-fable-5-1 | [\$10.00][2] | [\$50.00][2] |
 | `fable5()` | Anthropic | claude-fable-5 | [\$10.00][2] | [\$50.00][2] |
@@ -212,40 +210,33 @@ ModelMix provides convenient shorthand methods for quickly accessing different A
 | `grok46()` | Grok | grok-4.6 | [\$2.00][6] | [\$6.00][6] |
 | `grok43()` | Grok | grok-4.3 | [\$1.25][6] | [\$2.50][6] |
 | `ergo10()` | OpenRouter | amazon/ergo-1.0 | [\$1.00][35] | [\$3.00][35] |
-| `museGlimmer30b()` | Fireworks | models/muse-glimmer-30b | [\$0.35][17] | [\$1.50][17] |
+| `museGlimmer30b()` | OpenRouter | meta/muse-glimmer-30b | [\$0.30][17] | [\$1.20][17] |
 | `museEmber10()` | OpenRouter | meta/muse-ember | [\$0.10][32] | [\$0.50][32] |
 | `museWonder10()` | OpenRouter | meta/muse-wonder | [\$4.00][31] | [\$20.00][31] |
 | `museSpark12()` | OpenRouter | meta/muse-spark-1.2 | [\$1.25][25] | [\$4.25][25] |
-| `museSpark12c()` | OpenRouter | meta/muse-spark-1.2-contributor | [\$0.10][22] | [\$0.20][22] |
 | `museSpark13()` | OpenRouter | meta/muse-spark-1.3 | [\$1.25][24] | [\$4.25][24] |
-| `museSpark13c()` | OpenRouter | meta/muse-spark-1.3-contributor | [\$0.10][26] | [\$0.20][26] |
 | `qwen35397b()` | OpenRouter | qwen/qwen3.5-397b-a17b | [\$0.385][14] | [\$2.45][14] |
 | `qwen36plus()` | OpenRouter | qwen/qwen3.6-plus | [\$0.325][18] | [\$1.95][18] |
-| `qwen37plus()` | Fireworks | models/qwen3p7-plus | [\$0.40][10] | [\$1.60][10] |
+| `qwen37plus()` | OpenRouter | qwen/qwen3.7-plus | [\$0.32][13] | [\$1.28][13] |
 | `qwen38max()` | Fireworks | qwen3p8-2p4t-a95b | [\$2.00][10] | [\$6.00][10] |
 | `qwen3827b()` | OpenRouter | qwen/qwen3.8-27b | [\$0.45][15] | [\$3.20][15] |
 | `qwen38flash()` | OpenRouter | qwen/qwen3.8-flash | [\$0.16][19] | [\$0.47][19] |
-| `deepseekV4Flash()` | Fireworks | models/deepseek-v4-flash | [\$0.14][10] | [\$0.28][10] |
+| `deepseekV4Flash()` | OpenRouter | deepseek/deepseek-v4-flash | [\$0.09][8] | [\$0.18][8] |
 | `deepseekV41Flash()` | DeepSeek | deepseek-flash | [\$0.30][29] | [\$1.20][29] |
-| `deepseekV4Pro()` | Fireworks | models/deepseek-v4-pro-0813 | [\$1.32][12] | [\$3.96][12] |
+| `deepseekV4Pro()` | OpenRouter | deepseek/deepseek-v4-pro | [\$0.83669][12] | [\$1.544][12] |
 | `deepseekPro()` | OpenRouter | deepseek/deepseek-v4-pro-0813 | [\$0.5808][28] | [\$1.7424][28] |
 | `GLM53()` | OpenRouter | z-ai/glm-5.3 | [\$1.40][16] | [\$4.40][16] |
 | `GLM53Flash()` | OpenRouter | z-ai/glm-5.3-flash | [\$0.075][20] | [\$0.25][20] |
 | `GLM52()` | Together | zai-org/GLM-5.2 | [\$1.40][7] | [\$4.40][7] |
 | `minimaxM31Flash()` | MiniMax | MiniMax-M3.1-Flash-Preview | — | — |
 | `minimaxM3()` | MiniMax | MiniMax-M3 | [\$0.30][9] | [\$1.20][9] |
-| `minimaxM27()` | MiniMax | MiniMax-M2.7 | [\$0.30][9] | [\$1.20][9] |
 | `mimo26pro()` | MiMo | mimo-v2.6-pro | — | — |
 | `mimo26flash()` | OpenRouter | xiaomi/mimo-v2.6-flash | [\$0.14][34] | [\$0.28][34] |
 | `sonar()` | Perplexity | sonar | [\$1.00][4] | [\$1.00][4] |
 | `sonarPro()` | Perplexity | sonar-pro | [\$3.00][4] | [\$15.00][4] |
-| `hermes470b()` | OpenRouter | nousresearch/hermes-4-70b | [\$0.13][13] | [\$0.40][13] |
-| `hermes4405b()` | OpenRouter | nousresearch/hermes-4-405b | [\$1.00][13] | [\$3.00][13] |
-| `hermes3()` | Lambda | Hermes-3-Llama-3.1-405B-FP8 | [\$0.80][8] | [\$0.80][8] |
 | `kimiK31Pro()` | Moonshot | kimi-k3.1-pro | [\$2.00][30] | [\$10.00][30] |
 | `kimiK31ProHighspeed()` | Moonshot | kimi-k3.1-pro-highspeed | [\$4.00][30] | [\$20.00][30] |
 | `kimiK3()` | Moonshot | kimi-k3 | [\$3.00][11] | [\$15.00][11] |
-| `kimiK27Code()` | Together | Kimi-K2.7-Code | [\$0.95][7] | [\$4.00][7] |
 
 Gemini 3.8 Flash, 3.7 Flash, and 3.6 Flash use Google's introductory standard pricing through December 31, 2026; standard rates double on January 1, 2027.
 
@@ -263,7 +254,7 @@ Gemini 3.8 Flash, 3.7 Flash, and 3.6 Flash use Google's introductory standard pr
 
 `ergo10()` uses Amazon's Ergo 1.0 through OpenRouter (`amazon/ergo-1.0`) and requires `OPENROUTER_API_KEY`. It is an open-weight Mixture-of-Experts reasoning model (1M context, 128K output, text only). Reasoning is always on and cannot be disabled; effort maps to `low`, `medium`, or `high`. Reasoning tokens share the output budget, so keep `max_tokens` at 2048 or more.
 
-`museGlimmer30b()` uses Fireworks by default. OpenRouter, NVIDIA NIM, and Together are available through `mix.openrouter`, `mix.nvidia`, and `mix.together`.
+`museGlimmer30b()` uses OpenRouter by default. Together is available through `mix.together`.
 
 `sonnet55()` uses Anthropic's `claude-sonnet-5-5` and supports unified effort, including `.chain('sonnet55@high')`. Existing `sonnet5()` / `sonnet50()` still select Sonnet 5. Sonnet 5.5 uses adaptive thinking by default; to disable up-front thinking, pass `options: { thinking: { type: 'between_tools' }, output_config: { effort: 'high' } }` (only `low`, `medium`, and `high` are supported in this mode). Forced tool choices (`any` / `tool`) are not supported. See the [Sonnet 5.5 documentation](https://platform.claude.com/docs/en/models/sonnet-5-5/overview).
 
@@ -275,7 +266,7 @@ Gemini 3.8 Flash, 3.7 Flash, and 3.6 Flash use Google's introductory standard pr
 
 Every textual GPT-5 and GPT-6 shortcut in the table uses the official OpenAI API by default. Pass `mix: { openrouter: true }` to `ModelMix.new()` or to an individual shortcut to append the matching [`openai/*` OpenRouter route][23] as its fallback. Realtime shortcuts remain official-only because they use OpenAI's WebSocket transport.
 
-OpenRouter fallbacks are disabled globally by default and are appended only with `mix.openrouter: true`. Shortcuts whose primary provider is OpenRouter, such as `qwen36plus()`, are unaffected. The multi-provider shortcuts also expose the current catalog alternatives: `qwen37plus()` supports Together; `kimiK27Code()` supports Fireworks and OpenRouter; `kimiK3()` supports Fireworks, OpenRouter, and Together; `GLM52()` supports Fireworks and OpenRouter; and `minimaxM27()` and `minimaxM3()` support Fireworks. `minimaxM27()` keeps every explicitly enabled provider in its fallback chain.
+OpenRouter fallbacks are disabled globally by default and are appended only with `mix.openrouter: true`. Shortcuts whose primary provider is OpenRouter, such as `qwen36plus()`, are unaffected. The multi-provider shortcuts also expose the current catalog alternatives: `qwen37plus()` supports Together; `kimiK3()` supports Fireworks, OpenRouter, and Together; `GLM52()` supports OpenRouter; and `minimaxM3()` supports Fireworks and OpenRouter.
 
 `minimaxM31Flash()` uses MiniMax's native API with `MiniMax-M3.1-Flash-Preview`, a preview coding model with a 1M-token context window. MiniMax currently serves it only through Token Plan subscriptions, so `MINIMAX_API_KEY` must hold a Token Plan subscription key (`sk-cp-…`); pay-as-you-go keys are rejected and no per-token price is published. Pass `mix: { minimax: false, openrouter: true }` to use [`minimax/minimax-m3.1-flash`](https://openrouter.ai/minimax/minimax-m3.1-flash) through OpenRouter instead, priced at $0.075 input / $0.0075 cached input / $0.30 output per 1M tokens.
 
@@ -286,26 +277,24 @@ OpenRouter fallbacks are disabled globally by default and are appended only with
 [5]: https://groq.com/pricing/ "Groq Pricing"
 [6]: https://docs.x.ai/docs/models "xAI"
 [7]: https://www.together.ai/pricing "Together AI"
-[8]: https://lambda.ai/inference "Lambda Pricing"
+[8]: https://openrouter.ai/deepseek/deepseek-v4-flash "DeepSeek V4 Flash on OpenRouter"
 [9]: https://platform.minimax.io/docs/api-reference/anthropic-api-compatible-cache#supported-models-and-pricing "MiniMax Pricing"
 [10]: https://fireworks.ai/pricing#serverless-pricing "Fireworks Pricing"
 [11]: https://platform.kimi.ai/docs/guide/kimi-k3-pricing "Kimi K3 Pricing"
-[12]: https://fireworks.ai/models/deepseek-ai/deepseek-v4-pro-0813 "DeepSeek V4 Pro 0813 Pricing"
-[13]: https://openrouter.ai/nousresearch "Nous Research Models on OpenRouter"
+[12]: https://openrouter.ai/deepseek/deepseek-v4-pro "DeepSeek V4 Pro on OpenRouter"
+[13]: https://openrouter.ai/qwen/qwen3.7-plus "Qwen 3.7 Plus on OpenRouter"
 [14]: https://openrouter.ai/qwen/qwen3.5-397b-a17b "Qwen3.5 397B A17B on OpenRouter"
 [15]: https://openrouter.ai/qwen/qwen3.8-27b "Qwen3.8 27B on OpenRouter"
 [16]: https://openrouter.ai/z-ai/glm-5.3 "GLM 5.3 on OpenRouter"
-[17]: https://fireworks.ai/models/fireworks/muse-glimmer-30b "Muse Glimmer 30B on Fireworks"
+[17]: https://openrouter.ai/meta/muse-glimmer-30b "Muse Glimmer 30B on OpenRouter"
 [18]: https://openrouter.ai/qwen/qwen3.6-plus "Qwen 3.6 Plus on OpenRouter"
 [19]: https://openrouter.ai/qwen/qwen3.8-flash "Qwen3.8 Flash on OpenRouter"
 [20]: https://openrouter.ai/z-ai/glm-5.3-flash "GLM 5.3 Flash on OpenRouter"
 [21]: https://openrouter.ai/anthropic/claude-fable-5.1 "Claude Fable 5.1 on OpenRouter"
-[22]: https://openrouter.ai/meta/muse-spark-1.2-contributor "Muse Spark 1.2 Contributor on OpenRouter"
 [23]: https://openrouter.ai/openai "OpenAI Models on OpenRouter"
 [24]: https://openrouter.ai/meta/muse-spark-1.3 "Muse Spark 1.3 on OpenRouter"
 
 [25]: https://openrouter.ai/meta/muse-spark-1.2 "Muse Spark 1.2 on OpenRouter"
-[26]: https://openrouter.ai/meta/muse-spark-1.3-contributor "Muse Spark 1.3 Contributor on OpenRouter"
 [28]: https://openrouter.ai/deepseek/deepseek-v4-pro-0813 "DeepSeek V4 Pro 0813 on OpenRouter"
 [29]: https://api-docs.deepseek.com/quick_start/pricing/ "DeepSeek API Pricing"
 [30]: https://platform.kimi.ai/docs/guide/kimi-k3-1-pro-quickstart "Kimi K3.1 Pro"
@@ -321,11 +310,9 @@ By default `deepseekV41Flash()` uses the native DeepSeek API (`https://api.deeps
 
 Optional routes: `mix: { fireworks: true }` selects `accounts/fireworks/models/deepseek-v4p1-flash` with `FIREWORKS_API_KEY`, priced at [$0.22 input / $0.007 cached input / $0.66 output per 1M tokens](https://fireworks.ai/models/deepseek-ai/deepseek-v4p1-flash), and `mix: { openrouter: true }` selects [`deepseek/deepseek-v4.1-flash-1017`](https://openrouter.ai/deepseek/deepseek-v4.1-flash-1017) with `OPENROUTER_API_KEY`, which accepts text and image input. With all three providers enabled the order is DeepSeek → Fireworks → OpenRouter.
 
-Muse Spark methods ending in `c` select Contributor: prompts and outputs may be used to improve Meta products. Methods without `c` select the standard tier. `museSpark12()` now selects standard; use `museSpark12c()` for the previous Contributor behavior.
-
 Each method accepts optional `options`, `config`, and (for multi-provider methods) `mix` parameters to customize behavior.  
 
-Provider routing flags resolve in this order: the shortcut's defaults, then flags set on `ModelMix.new({ mix })`. A `mix` passed to the shortcut itself replaces the shortcut's defaults, so `kimiK27Code({ mix: { openrouter: true } })` uses only OpenRouter while `ModelMix.new({ mix: { openrouter: true } }).kimiK27Code()` keeps Together and appends OpenRouter. `fable51()` keeps its official Anthropic route unless `mix.anthropic` is `false`.
+Provider routing flags resolve in this order: the shortcut's defaults, then flags set on `ModelMix.new({ mix })`. A `mix` passed to the shortcut itself replaces the shortcut's defaults, so `kimiK3({ mix: { openrouter: true } })` uses only OpenRouter while `ModelMix.new({ mix: { openrouter: true } }).kimiK3()` keeps Moonshot and appends OpenRouter. `fable51()` keeps its official Anthropic route unless `mix.anthropic` is `false`.
 
 Attaching a model checks that every selected provider has its API key (`config.apiKey` or the provider's environment variable). A missing key fails at build time, before any request: `.chain()` and multi-provider shortcuts throw one error with `code: 'MISSING_API_KEY'` and `missingKeys: [{ provider, env, model }]` listing every missing key, and attach nothing.
 
@@ -379,7 +366,7 @@ ModelMix.new().effort(-1).minimaxM3().addText('...').message();
 - **GLM 5.3 and GLM 5.3 Flash:** reasoning is mandatory; 0–39 / 40–79 / 80–100 map to `low` / `high` / `max`; `-1` leaves the native `max` default unchanged.
 - **DeepSeek:** `↑` means thinking is enabled; `off` means it is disabled.
 - **MiniMax:** `off` maps to `thinking.disabled`; `adaptive` maps to `thinking.type=adaptive`. MiniMax M3.1 Flash Preview always reasons and uses `reasoning_effort` instead; `-1` leaves its native default unchanged.
-- **Anthropic:** Claude 5, Fable, Opus 4.6+, Sonnet 4.6+, and Haiku 5.5 use adaptive thinking with `output_config.effort`. Sonnet 4.5 and Haiku 4.5 use `thinking.type=enabled` with `budget_tokens`. Effort `0` (or `@disabled`) sends `thinking.type=disabled` on models that accept it: Haiku 5.5, Opus 5, Opus 4.6–4.8, Sonnet 5, and Sonnet 4.6 (with `output_config.effort: low`), plus Sonnet 4.5 and Haiku 4.5. Opus 5.5, Sonnet 5.5, and Fable reject disabled thinking, so `0` stays adaptive with `low` effort.
+- **Anthropic:** Claude 5, Fable, Opus 4.6+, Sonnet 4.6+, and Haiku 5.5 use adaptive thinking with `output_config.effort`. Haiku 4.5 uses `thinking.type=enabled` with `budget_tokens`. Effort `0` (or `@disabled`) sends `thinking.type=disabled` on models that accept it: Haiku 5.5, Opus 5, Opus 4.6–4.8, Sonnet 5, and Sonnet 4.6 (with `output_config.effort: low`), plus Haiku 4.5. Opus 5.5, Sonnet 5.5, and Fable reject disabled thinking, so `0` stays adaptive with `low` effort.
 - **Grok 4.6:** 0–39 / 40–59 / 60–79 / 80–100 map to `low` / `medium` / `high` / `xhigh`. Without effort, Grok uses its native `high` default.
 
 `-1` uses the provider's adaptive or dynamic mode when available; otherwise it is a no-op. Effort levels are clamped to each model's supported range.
