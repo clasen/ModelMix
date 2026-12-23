@@ -7,9 +7,9 @@ const mmix = new ModelMix({
     }
 });
 
-console.log('\n--------| gptRealtime() |--------');
+console.log('\n--------| gptRealtime21Mini() |--------');
 
-const realtime = mmix.gptRealtimeMini({
+const realtime = mmix.gptRealtime21Mini({
     options: {
         stream: true
     }

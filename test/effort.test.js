@@ -212,6 +212,17 @@ describe('Unified effort scale', () => {
             expect(mapEffort('openai', -1, key)).to.equal(null);
         });
 
+        it('maps Qwen 4 to its supported reasoning levels', () => {
+            for (const key of ['accounts/fireworks/models/qwen4-max', 'qwen/qwen4-max', 'qwen/qwen4-35b-a3b']) {
+                expect(mapEffort('openai', 0, key)).to.deep.equal({ reasoning_effort: 'none' });
+                expect(mapEffort('openai', 20, key)).to.deep.equal({ reasoning_effort: 'low' });
+                expect(mapEffort('openai', 60, key)).to.deep.equal({ reasoning_effort: 'high' });
+                expect(mapEffort('openai', 100, key)).to.deep.equal({ reasoning_effort: 'xhigh' });
+                expect(mapEffort('openai', -1, key)).to.equal(null);
+                expect(['low', 'high']).to.include(mapEffort('openai', 50, key).reasoning_effort);
+            }
+        });
+
         it('maps GLM 5.3 to mandatory low, high, and max reasoning', () => {
             const key = 'z-ai/glm-5.3';
             expect(mapEffort('openai', 39, key)).to.deep.equal({ reasoning_effort: 'low' });

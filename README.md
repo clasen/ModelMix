@@ -185,6 +185,8 @@ ModelMix provides convenient shorthand methods for quickly accessing different A
 | `gpt54nano()` | OpenAI | gpt-5.4-nano | [\$0.20][1] | [\$1.25][1] |
 | `gpt54pro()` | OpenAI | gpt-5.4-pro | [\$30.00][1] | [\$180.00][1] |
 | `gpt52()` | OpenAI | gpt-5.2 | [\$1.75][1] | [\$14.00][1] |
+| `gptRealtime21()` | OpenAI | gpt-realtime-2.1 | [\$4.00][1] | [\$24.00][1] |
+| `gptRealtime21Mini()` | OpenAI | gpt-realtime-2.1-mini | [\$0.60][1] | [\$2.40][1] |
 | `fable52()` | Anthropic | claude-fable-5-2 | [\$8.00][2] | [\$40.00][2] |
 | `fable51()` | Anthropic | claude-fable-5-1 | [\$10.00][2] | [\$50.00][2] |
 | `fable5()` | Anthropic | claude-fable-5 | [\$10.00][2] | [\$50.00][2] |
@@ -215,6 +217,8 @@ ModelMix provides convenient shorthand methods for quickly accessing different A
 | `museWonder10()` | OpenRouter | meta/muse-wonder | [\$4.00][31] | [\$20.00][31] |
 | `museSpark12()` | OpenRouter | meta/muse-spark-1.2 | [\$1.25][25] | [\$4.25][25] |
 | `museSpark13()` | OpenRouter | meta/muse-spark-1.3 | [\$1.25][24] | [\$4.25][24] |
+| `qwen4max()` | Fireworks | models/qwen4-max | [\$1.50][22] | [\$4.50][22] |
+| `qwen435b()` | OpenRouter | qwen/qwen4-35b-a3b | [\$0.02][26] | [\$0.15][26] |
 | `qwen35397b()` | OpenRouter | qwen/qwen3.5-397b-a17b | [\$0.385][14] | [\$2.45][14] |
 | `qwen36plus()` | OpenRouter | qwen/qwen3.6-plus | [\$0.325][18] | [\$1.95][18] |
 | `qwen37plus()` | OpenRouter | qwen/qwen3.7-plus | [\$0.32][13] | [\$1.28][13] |
@@ -266,6 +270,10 @@ Gemini 3.8 Flash, 3.7 Flash, and 3.6 Flash use Google's introductory standard pr
 
 Every textual GPT-5 and GPT-6 shortcut in the table uses the official OpenAI API by default. Pass `mix: { openrouter: true }` to `ModelMix.new()` or to an individual shortcut to append the matching [`openai/*` OpenRouter route][23] as its fallback. Realtime shortcuts remain official-only because they use OpenAI's WebSocket transport.
 
+`gptRealtime21()` and `gptRealtime21Mini()` reason and accept unified effort from `none` to `xhigh`; prices are for text tokens. OpenAI shuts down `gpt-realtime` and `gpt-realtime-mini`, used by `gptRealtime()` and `gptRealtimeMini()`, on January 20, 2027.
+
+`qwen4max()` uses Fireworks by default; pass `mix: { openrouter: true }` for `qwen/qwen4-max`. `qwen435b()` is the open-weight Qwen4 35B A3B. Both accept text and image input, have a 1M context, and reason by default; effort `0` disables reasoning.
+
 OpenRouter fallbacks are disabled globally by default and are appended only with `mix.openrouter: true`. Shortcuts whose primary provider is OpenRouter, such as `qwen36plus()`, are unaffected. The multi-provider shortcuts also expose the current catalog alternatives: `qwen37plus()` supports Together; `kimiK3()` supports Fireworks, OpenRouter, and Together; `GLM52()` supports OpenRouter; and `minimaxM3()` supports Fireworks and OpenRouter.
 
 `minimaxM31Flash()` uses MiniMax's native API with `MiniMax-M3.1-Flash-Preview`, a preview coding model with a 1M-token context window. MiniMax currently serves it only through Token Plan subscriptions, so `MINIMAX_API_KEY` must hold a Token Plan subscription key (`sk-cp-…`); pay-as-you-go keys are rejected and no per-token price is published. Pass `mix: { minimax: false, openrouter: true }` to use [`minimax/minimax-m3.1-flash`](https://openrouter.ai/minimax/minimax-m3.1-flash) through OpenRouter instead, priced at $0.075 input / $0.0075 cached input / $0.30 output per 1M tokens.
@@ -291,10 +299,12 @@ OpenRouter fallbacks are disabled globally by default and are appended only with
 [19]: https://openrouter.ai/qwen/qwen3.8-flash "Qwen3.8 Flash on OpenRouter"
 [20]: https://openrouter.ai/z-ai/glm-5.3-flash "GLM 5.3 Flash on OpenRouter"
 [21]: https://openrouter.ai/anthropic/claude-fable-5.1 "Claude Fable 5.1 on OpenRouter"
+[22]: https://fireworks.ai/models/fireworks/qwen4-max "Qwen 4 Max on Fireworks"
 [23]: https://openrouter.ai/openai "OpenAI Models on OpenRouter"
 [24]: https://openrouter.ai/meta/muse-spark-1.3 "Muse Spark 1.3 on OpenRouter"
 
 [25]: https://openrouter.ai/meta/muse-spark-1.2 "Muse Spark 1.2 on OpenRouter"
+[26]: https://openrouter.ai/qwen/qwen4-35b-a3b "Qwen4 35B A3B on OpenRouter"
 [28]: https://openrouter.ai/deepseek/deepseek-v4-pro-0813 "DeepSeek V4 Pro 0813 on OpenRouter"
 [29]: https://api-docs.deepseek.com/quick_start/pricing/ "DeepSeek API Pricing"
 [30]: https://platform.kimi.ai/docs/guide/kimi-k3-1-pro-quickstart "Kimi K3.1 Pro"
@@ -360,6 +370,7 @@ ModelMix.new().effort(-1).minimaxM3().addText('...').message();
 - **GPT-6.1 Terra:** 0–19 maps to `none`, 20–39 to `low`, 40–59 to `medium`, 60–79 to `high`, 80–99 to `xhigh`, and 100 to `max`. [Model details](https://developers.openai.com/api/docs/models/gpt-6.1-terra). Cache reads cost $0.05 and cache writes $1.25 per 1M tokens; requests over 272K input tokens apply 2× input/cache and 1.5× output rates.
 - **GPT-6 Sol and GPT-6 Luna:** `100` maps to `max`; the remaining bands match OpenAI, so 0–19 is `none` and 80–99 is `xhigh`. [Sol model details](https://developers.openai.com/api/docs/models/gpt-6-sol), [Luna model details](https://developers.openai.com/api/docs/models/gpt-6-luna). Cache reads cost $0.20 and $0.01 and cache writes $2.50 and $0.125 per 1M tokens; requests over 272K input tokens apply the same 2× input/cache and 1.5× output rates as Astra.
 - **GPT-5.6:** `100` maps to `max`; 80–99 remains `xhigh`.
+- **Qwen 4 Max and 35B:** support `none` / `low` / `high` / `xhigh`; 40–59 clamps to `low`.
 - **Qwen 3.8 27B and Flash:** 0–39 / 40–79 / 80–100 map to `low` / `medium` / `xhigh`; `-1` leaves the native `xhigh` default unchanged. Qwen 3.8 Flash is the managed production version based on the open-weight Flash-Next architecture.
 - **Kimi K3 and K3.1 Pro:** reasoning is mandatory; 0–59 maps to `low`, 60–99 to `high`, and 100 to `max`; `-1` leaves the native `max` default unchanged.
 - **Muse Wonder and Muse Ember:** 0–19 maps to `minimal`, then OpenAI's `low` / `medium` / `high` / `xhigh` bands, and 100 to `max`.

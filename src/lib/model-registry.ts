@@ -75,6 +75,8 @@ export const MODEL_SHORTCUTS: Record<string, ModelShortcutSpec> = {
     gpt56sol: { provider: MixOpenAIResponses, key: 'gpt-5.6-sol', routes: { openrouter: 'openai/gpt-5.6-sol' } },
     gpt56terra: { provider: MixOpenAIResponses, key: 'gpt-5.6-terra', routes: { openrouter: 'openai/gpt-5.6-terra' } },
     gpt56luna: { provider: MixOpenAIResponses, key: 'gpt-5.6-luna', routes: { openrouter: 'openai/gpt-5.6-luna' } },
+    gptRealtime21: { provider: MixOpenAIWebSocket, key: 'gpt-realtime-2.1' },
+    gptRealtime21Mini: { provider: MixOpenAIWebSocket, key: 'gpt-realtime-2.1-mini' },
     gptRealtime: { provider: MixOpenAIWebSocket, key: 'gpt-realtime' },
     gptRealtimeMini: { provider: MixOpenAIWebSocket, key: 'gpt-realtime-mini' },
 
@@ -131,6 +133,14 @@ export const MODEL_SHORTCUTS: Record<string, ModelShortcutSpec> = {
     museSpark12: { provider: MixOpenRouter, key: 'meta/muse-spark-1.2' },
     museSpark13: { provider: MixOpenRouter, key: 'meta/muse-spark-1.3' },
 
+    qwen4max: {
+        defaultMix: { fireworks: true },
+        routes: {
+            fireworks: 'accounts/fireworks/models/qwen4-max',
+            openrouter: 'qwen/qwen4-max'
+        }
+    },
+    qwen435b: { provider: MixOpenRouter, key: 'qwen/qwen4-35b-a3b' },
     qwen35397b: { provider: MixOpenRouter, key: 'qwen/qwen3.5-397b-a17b' },
     qwen36plus: {
         defaultMix: { openrouter: true },

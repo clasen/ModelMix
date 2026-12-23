@@ -991,6 +991,52 @@ describe('Provider Fallback Chain Tests', () => {
             expect(JSON.stringify(error)).to.not.include(apiKey);
         });
 
+        for (const [model, effort, options, expected] of [
+            ['gpt-realtime-2.1', 60, { max_tokens: 8000 }, { max_output_tokens: 8000, reasoning: { effort: 'high' } }],
+            ['gpt-realtime-2.1-mini', 0, { max_tokens: 64000 }, { max_output_tokens: 32000, reasoning: { effort: 'none' } }],
+            ['gpt-realtime', 60, { max_tokens: 8000 }, { max_output_tokens: 4096 }],
+            ['gpt-realtime-2025-08-28', 60, { max_tokens: 8000 }, { max_output_tokens: 4096 }]
+        ]) {
+            it(`sends the effort and output limits ${model} supports`, async () => {
+                const sent = [];
+                class FakeWebSocket extends EventEmitter {
+                    constructor() {
+                        super();
+                        process.nextTick(() => this.emit('open'));
+                    }
+                    send(raw) {
+                        const event = JSON.parse(raw);
+                        sent.push(event);
+                        if (event.type !== 'response.create') return;
+                        process.nextTick(() => this.emit('message', JSON.stringify({
+                            type: 'response.done',
+                            response: {
+                                output: [{ type: 'message', content: [{ type: 'output_text', text: 'ok' }] }],
+                                usage: { input_tokens: 10, output_tokens: 28, output_token_details: { reasoning_tokens: 23 } }
+                            }
+                        })));
+                    }
+                    close() {}
+                }
+                const provider = new MixOpenAIWebSocket({ config: { apiKey: 'test-key' } });
+                provider._createWebSocket = () => new FakeWebSocket();
+
+                const { message, tokens } = await ModelMix.new({ config: { effort }, options })
+                    .attach(model, provider).addText('Hi').raw();
+
+                expect(message).to.equal('ok');
+                expect(tokens).to.include({ thinking: 23, output: 5 });
+                expect(sent.at(-1).response).to.deep.equal({ output_modalities: ['text'], ...expected });
+            });
+        }
+
+        it('registers the GPT Realtime 2.1 shortcuts', () => {
+            const model = ModelMix.new().chain('gptRealtime21', 'gptRealtime21Mini');
+
+            expect(model.models.map(({ key }) => key)).to.deep.equal(['gpt-realtime-2.1', 'gpt-realtime-2.1-mini']);
+            for (const { provider } of model.models) expect(provider).to.be.instanceOf(MixOpenAIWebSocket);
+        });
+
         it('should not expose config or options when realtime closes early', async () => {
             class ClosingWebSocket extends EventEmitter {
                 constructor() {

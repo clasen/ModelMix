@@ -1848,6 +1848,8 @@ export interface ModelMix {
     gpt56sol(args?: ModelAttachArgs): this;
     gpt56terra(args?: ModelAttachArgs): this;
     gpt56luna(args?: ModelAttachArgs): this;
+    gptRealtime21(args?: ModelAttachArgs): this;
+    gptRealtime21Mini(args?: ModelAttachArgs): this;
     gptRealtime(args?: ModelAttachArgs): this;
     gptRealtimeMini(args?: ModelAttachArgs): this;
 
@@ -1897,6 +1899,8 @@ export interface ModelMix {
     museWonder10(args?: ModelAttachArgs): this;
     museSpark12(args?: ModelAttachArgs): this;
     museSpark13(args?: ModelAttachArgs): this;
+    qwen4max(args?: ModelAttachArgs): this;
+    qwen435b(args?: ModelAttachArgs): this;
     qwen35397b(args?: ModelAttachArgs): this;
     qwen36plus(args?: ModelAttachArgs): this;
     qwen37plus(args?: ModelAttachArgs): this;

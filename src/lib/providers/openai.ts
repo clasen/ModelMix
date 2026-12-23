@@ -42,6 +42,11 @@ function isGPT56OrLater(model: unknown): boolean {
     return model.startsWith('gpt-5.6') || /^(?:openai\/)?gpt-6(?:[.-]|$)/.test(model);
 }
 
+/** GPT Realtime 2 and later reason and allow longer outputs; earlier models reject `reasoning`. */
+function isReasoningRealtime(model: unknown): boolean {
+    return typeof model === 'string' && /^gpt-realtime-2(?:[.-]|$)/.test(model);
+}
+
 export class MixOpenAIResponses extends MixOpenAI {
     async create({ config = {}, options = {}, signal }: CreateArgs = {}): Promise<ModelMixResult> {
         validateProviderExecution(this, { config, options, signal });
@@ -206,7 +211,9 @@ export class MixOpenAIResponses extends MixOpenAI {
     static extractResponsesTokens(data: ProviderJson): TokenUsage {
         if (data.usage) {
             const output = data.usage.output_tokens || 0;
-            const thinking = data.usage.output_tokens_details?.reasoning_tokens || 0;
+            // The Realtime API names this field in the singular.
+            const outputDetails = data.usage.output_tokens_details ?? data.usage.output_token_details;
+            const thinking = outputDetails?.reasoning_tokens || 0;
             return normalizeTokenUsage({
                 input: data.usage.input_tokens || 0,
                 output: output - thinking,
@@ -464,10 +471,15 @@ export class MixOpenAIWebSocket extends MixOpenAIResponses {
                 }
 
                 const responseConfig: ProviderJson = { output_modalities: ['text'] };
+                const isReasoningModel = isReasoningRealtime(options.model);
+                const outputLimit = isReasoningModel ? 32000 : 4096;
+                if (isReasoningModel && options.reasoning_effort) {
+                    responseConfig.reasoning = { effort: options.reasoning_effort };
+                }
                 if (typeof options.max_completion_tokens === 'number') {
-                    responseConfig.max_output_tokens = Math.min(options.max_completion_tokens, 4096);
+                    responseConfig.max_output_tokens = Math.min(options.max_completion_tokens, outputLimit);
                 } else if (typeof options.max_tokens === 'number') {
-                    responseConfig.max_output_tokens = Math.min(options.max_tokens, 4096);
+                    responseConfig.max_output_tokens = Math.min(options.max_tokens, outputLimit);
                 }
                 if (Array.isArray(options.tools) && options.tools.length > 0) responseConfig.tools = options.tools;
 

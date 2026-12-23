@@ -136,4 +136,26 @@ describe('Qwen Model Registration Tests', () => {
         expect(model.models).to.have.length(1);
         expect(model.models[0].key).to.equal('qwen/qwen3.5-397b-a17b');
     });
+
+    it('should register Qwen 4 Max with Fireworks by default and OpenRouter on request', () => {
+        expect(ModelMix.new().qwen4max().models.map(({ key }) => key))
+            .to.deep.equal(['accounts/fireworks/models/qwen4-max']);
+
+        const model = ModelMix.new({ mix: { openrouter: true } }).chain('qwen4max');
+        expect(model.models.map(({ key }) => key))
+            .to.deep.equal(['accounts/fireworks/models/qwen4-max', 'qwen/qwen4-max']);
+        expect(model.models[0].provider).to.be.instanceOf(MixFireworks);
+        expect(model.models[1].provider).to.be.instanceOf(MixOpenRouter);
+
+        const usage = { input: 1_000_000, cached: 500_000, output: 1_000_000 };
+        expect(ModelMix.calculateCost('accounts/fireworks/models/qwen4-max', usage)).to.be.closeTo(5.2875, 1e-10);
+        expect(ModelMix.calculateCost('qwen/qwen4-max', usage)).to.be.closeTo(5.023125, 1e-10);
+    });
+
+    it('should register Qwen 4 35B A3B through OpenRouter', () => {
+        const model = ModelMix.new().chain('qwen435b');
+
+        expect(model.models.map(({ key }) => key)).to.deep.equal(['qwen/qwen4-35b-a3b']);
+        expect(model.models[0].provider).to.be.instanceOf(MixOpenRouter);
+    });
 });
