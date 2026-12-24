@@ -1,6 +1,6 @@
 {
   "name": "modelmix",
-  "version": "6.0.0",
+  "version": "6.1.0",
   "description": "🧬 Reliable interface with automatic fallback for AI LLMs.",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
