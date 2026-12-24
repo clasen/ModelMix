@@ -24,7 +24,8 @@ import { isPlainObject } from './lib/object-utils';
 import { normalizeContentCache } from './lib/content-cache';
 import * as tokenUsage from './lib/token-usage';
 import * as debugFormat from './lib/debug-format';
-import { hasToolInteraction } from './lib/messages';
+import { hasToolInteraction, withoutThinkingBlocks } from './lib/messages';
+import { bindsAnthropicThinking } from './lib/providers/anthropic';
 import { assertProviderApiKeys } from './lib/provider-api-key';
 import { runWithStreamCallback } from './lib/stream-context';
 import { listModelShortcuts, resolveModelShortcut } from './lib/model-registry';
@@ -280,6 +281,8 @@ export class ModelMix {
     systemTemplate: TemplateSource;
     /** @internal */
     _mixOverrides: ModelMixMixFlags;
+    /** @internal System prompt and tools that the thinking blocks in `messages` are bound to. */
+    _thinkingPrefix: string | null;
 
     constructor(
         { options = {}, config = {}, mix = {} }: ModelMixSetup = {},
@@ -289,6 +292,7 @@ export class ModelMix {
         assertNoStoredSignal(config, 'config');
         this.models = [];
         this.messages = [];
+        this._thinkingPrefix = null;
         this.tools = {};
         this.toolClient = {};
         this.mcp = {};
@@ -1068,7 +1072,10 @@ export class ModelMix {
 
         // Smart message slicing based on max_history:
         // 0 = no history (stateless), N = keep last N messages, -1 = unlimited
-        if (this.config.max_history! > 0) {
+        const bindsThinking = this.models.some(({ key }) => bindsAnthropicThinking(key));
+        // An open tool loop must keep its thinking, so those models trim on the next user turn
+        const isOpenToolLoop = messages[messages.length - 1]?.role === 'tool';
+        if (this.config.max_history! > 0 && !(bindsThinking && isOpenToolLoop)) {
             let sliceStart = Math.max(0, messages.length - this.config.max_history!);
 
             // If we're slicing into the middle of a tool interaction,
@@ -1082,7 +1089,10 @@ export class ModelMix {
                 }
             }
 
-            this.messages = messages.slice(sliceStart);
+            const keptMessages = messages.slice(sliceStart);
+            this.messages = sliceStart > 0 && bindsThinking
+                ? withoutThinkingBlocks(keptMessages)
+                : keptMessages;
             messages = this.messages;
         }
         // max_history = -1: unlimited, no slicing
@@ -1568,10 +1578,20 @@ export class ModelMix {
                 systemSuffix,
                 templateContext
             });
+            const { currentOptions, currentConfig } = providerAttempt;
+            const thinkingPrefix = bindsAnthropicThinking(currentModel.key)
+                ? JSON.stringify([currentConfig.system, currentOptions.tools])
+                : null;
+            const dropsThinking = thinkingPrefix !== null
+                && this._thinkingPrefix !== null
+                && thinkingPrefix !== this._thinkingPrefix;
+            if (dropsThinking) {
+                currentOptions.messages = withoutThinkingBlocks(currentOptions.messages as ChatMessage[]);
+            }
             debugFormat.logProviderAttempt({
                 attempt,
                 originalIndex,
-                preparedMessages,
+                preparedMessages: dropsThinking ? currentOptions.messages : preparedMessages,
                 ...providerAttempt
             } as debugFormat.ProviderAttemptLog);
 
@@ -1585,6 +1605,11 @@ export class ModelMix {
                     streamCallback
                 );
                 this._enrichResultTokens(result, providerAttempt.resolvedModelKey, elapsedMs, providerAttempt.provider);
+                if (dropsThinking) {
+                    this.messages = withoutThinkingBlocks(this.messages);
+                    if (pluginRequest) pluginRequest.messages = withoutThinkingBlocks(pluginRequest.messages);
+                }
+                if (thinkingPrefix !== null) this._thinkingPrefix = thinkingPrefix;
 
                 if (!result.toolCalls || result.toolCalls.length === 0) {
                     debugFormat.logProviderSuccess(

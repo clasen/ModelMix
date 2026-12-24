@@ -629,7 +629,7 @@ chat.addText("What's my name?");
 const reply = await chat.message();  // "Martin"
 ```
 
-`max_history`: 0 = no history (default), N = keep last N exchanges, -1 = unlimited.
+`max_history`: 0 = no history (default), N = keep last N exchanges, -1 = unlimited. On Claude 5.1 and later, trimming also drops thinking from the kept turns and waits for an open tool loop to finish; use `-1` to keep it. Changing the system prompt or tools mid-conversation, including by mixing `message()` and `json()`, drops earlier thinking too.
 
 ### Debug mode
 

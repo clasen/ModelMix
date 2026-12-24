@@ -1,3 +1,5 @@
+import type { ChatMessage } from '../types';
+
 interface MessageLike {
     role?: unknown;
     content?: unknown;
@@ -13,4 +15,15 @@ export function hasToolInteraction(message: MessageLike | null | undefined): boo
         return message.content.some((block: { type?: unknown } | null) => block?.type === 'tool_use');
     }
     return false;
+}
+
+/** Remove Anthropic thinking blocks, dropping assistant turns that held nothing else. */
+export function withoutThinkingBlocks(messages: ChatMessage[]): ChatMessage[] {
+    return messages.flatMap(message => {
+        if (message.role !== 'assistant' || !Array.isArray(message.content)) return [message];
+        const content = (message.content as Array<{ type?: unknown } | null>)
+            .filter(block => block?.type !== 'thinking' && block?.type !== 'redacted_thinking');
+        if (content.length === message.content.length) return [message];
+        return content.length ? [{ ...message, content: content as ChatMessage['content'] }] : [];
+    });
 }

@@ -48,6 +48,18 @@ export function rejectsAnthropicSamplingParams(model: unknown = ''): boolean {
     return false;
 }
 
+/**
+ * Claude 5.1+ binds each thinking block to the turns before it, so replaying one
+ * after those turns were removed can return a 400.
+ * See: https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/prefix-checks
+ */
+export function bindsAnthropicThinking(model: unknown = ''): boolean {
+    const version = String(model).toLowerCase().match(/claude-[a-z]+-(\d{1,2})(?:-(\d{1,2}))?(?!\d)/);
+    if (!version) return false;
+    const major = Number(version[1]);
+    return major > 5 || (major === 5 && Number(version[2] ?? 0) >= 1);
+}
+
 export class MixAnthropic extends MixCustom {
     static apiKeyEnv = 'ANTHROPIC_API_KEY';
     static apiKeyName = 'Anthropic';

@@ -1240,7 +1240,7 @@ new ModelMix(args = { options: {}, config: {} })
     - ...(Additional default options can be added as needed)
   - **config**: This object contains configuration settings that control the behavior of the `ModelMix` instance. These settings can also be overridden for specific model instances. Examples of configuration settings include:
     - `system`: Sets the default system message for the model, e.g., "You are an assistant."
-    - `max_history`: Limits the number of historical messages to retain, e.g., 1.
+    - `max_history`: Limits the number of historical messages to retain, e.g., 1. Claude 5.1 and later bind thinking to earlier turns, so trimming also drops thinking from the retained turns and waits for an open tool loop to finish; use `-1` to keep it. Changing the system prompt or tools mid-conversation, including by mixing `message()` and `json()`, drops earlier thinking too.
     - `max_tool_rounds`: Maximum tool call rounds per request (default `25`, `-1` = unlimited). When the model keeps requesting tools past the limit, the request rejects with `error.code === 'MAX_TOOL_ROUNDS'`.
     - `effort`: Unified reasoning effort (`-1` adaptive, or `0`–`100`). Not a native provider field — use `config.effort` or `.effort(n)`.
     - `roundRobin`: When `true`, rotates through attached models on each request for load balancing. When `false` (default), uses fallback mode where models are tried sequentially only if previous ones fail.

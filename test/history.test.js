@@ -360,6 +360,170 @@ describe('Conversation History Tests', () => {
             expect(msgs[msgs.length - 1].content[0].text).to.equal('Question 2');
         });
 
+        describe('Anthropic thinking blocks after trimming', () => {
+            const thinking = turn => ({ type: 'thinking', thinking: '', signature: `sig-${turn}` });
+            const text = value => ({ type: 'text', text: value });
+            const toolUse = { type: 'tool_use', id: 'toolu_1', name: 'lookup', input: {} };
+
+            async function runTurns(shortcut, turns, setup = () => {}) {
+                const requests = [];
+                const responses = turns.flatMap(turn => turn.responses);
+                sinon.stub(global, 'fetch').callsFake(async (url, request) => {
+                    requests.push(JSON.parse(request.body).messages);
+                    const content = responses.shift();
+                    return Response.json({
+                        content,
+                        stop_reason: content.includes(toolUse) ? 'tool_use' : 'end_turn',
+                        usage: { input_tokens: 1, output_tokens: 1 }
+                    });
+                });
+                const model = ModelMix.new({
+                    config: { debug: false, max_history: 3, bottleneck: { minTime: 0 } }
+                })[shortcut]({
+                    config: { apiKey: 'test-key' }
+                });
+                setup(model);
+                for (const { question } of turns) await model.addText(question).message();
+                return requests;
+            }
+
+            const blockTypes = messages => messages.map(({ content }) => content.map(({ type }) => type));
+            const chat = [1, 2, 3].map(turn => ({
+                question: `Question ${turn}`,
+                responses: [[thinking(turn), text(`Answer ${turn}`)]]
+            }));
+
+            for (const shortcut of ['fable52', 'fable51', 'opus56', 'opus55', 'sonnet56', 'sonnet55', 'haiku55']) {
+                it(`should drop thinking bound to trimmed turns for ${shortcut}`, async () => {
+                    const requests = await runTurns(shortcut, chat);
+
+                    expect(blockTypes(requests[1])).to.deep.equal([['text'], ['thinking', 'text'], ['text']]);
+                    expect(blockTypes(requests[2])).to.deep.equal([['text'], ['text'], ['text']]);
+                    expect(requests[2].map(({ content }) => content[0].text)).to.deep.equal([
+                        'Question 2', 'Answer 2', 'Question 3'
+                    ]);
+                });
+            }
+
+            it('should keep thinking on models that do not bind it to earlier turns', async () => {
+                const requests = await runTurns('opus50', chat);
+
+                expect(blockTypes(requests[2])).to.deep.equal([['text'], ['thinking', 'text'], ['text']]);
+            });
+
+            it('should wait for an open tool loop to finish before trimming', async () => {
+                const requests = await runTurns('opus56', [
+                    { question: 'Question 1', responses: [[thinking(1), text('Answer 1')]] },
+                    { question: 'Question 2', responses: [[thinking(2), toolUse], [thinking(3), text('Answer 2')]] },
+                    { question: 'Question 3', responses: [[thinking(4), text('Answer 3')]] }
+                ], model => model.addTool({
+                    name: 'lookup',
+                    description: 'Look something up.',
+                    inputSchema: { type: 'object', properties: {} }
+                }, async () => 'found'));
+
+                expect(blockTypes(requests[2])).to.deep.equal([
+                    ['text'], ['thinking', 'text'], ['text'], ['thinking', 'tool_use'], ['tool_result']
+                ]);
+                expect(blockTypes(requests[3])).to.deep.equal([
+                    ['text'], ['tool_use'], ['tool_result'], ['text'], ['text']
+                ]);
+                expect(requests[3][0].content[0].text).to.equal('Question 2');
+            });
+        });
+
+        describe('Anthropic thinking blocks after a system or tools change', () => {
+            const tool = name => [{
+                name,
+                description: 'Look something up.',
+                inputSchema: { type: 'object', properties: {} }
+            }, async () => 'found'];
+
+            function createChat(shortcut, config = {}) {
+                const requests = [];
+                sinon.stub(global, 'fetch').callsFake(async (url, request) => {
+                    requests.push(JSON.parse(request.body));
+                    return Response.json({
+                        content: [
+                            { type: 'thinking', thinking: '', signature: `sig-${requests.length}` },
+                            { type: 'text', text: '{"answer":1}' }
+                        ],
+                        usage: { input_tokens: 1, output_tokens: 1 }
+                    });
+                });
+                const model = ModelMix.new({
+                    config: { debug: false, max_history: -1, bottleneck: { minTime: 0 }, ...config }
+                })[shortcut]({ config: { apiKey: 'test-key' } });
+                return { model, requests };
+            }
+
+            const signatures = ({ messages }) => messages
+                .flatMap(({ content }) => content)
+                .filter(({ type }) => type === 'thinking')
+                .map(({ signature }) => signature);
+
+            it('should drop earlier thinking for good when json() extends the system prompt', async () => {
+                const { model, requests } = createChat('opus56');
+
+                await model.addText('Question 1').message();
+                await model.addText('Question 2').json({ answer: 1 });
+                await model.addText('Question 3').json({ answer: 1 });
+                await model.addText('Question 4').message();
+
+                expect(requests.map(signatures)).to.deep.equal([[], [], ['sig-2'], []]);
+                expect(requests[3].messages).to.have.length(7);
+            });
+
+            it('should drop earlier thinking when a tool is added', async () => {
+                const { model, requests } = createChat('opus56');
+                model.addTool(...tool('first'));
+
+                await model.addText('Question 1').message();
+                await model.addText('Question 2').message();
+                model.addTool(...tool('second'));
+                await model.addText('Question 3').message();
+
+                expect(requests.map(signatures)).to.deep.equal([[], ['sig-1'], []]);
+            });
+
+            it('should drop earlier thinking for requests that go through plugins', async () => {
+                const { model, requests } = createChat('opus56');
+                model.use({ name: 'passthrough', execute: (context, next) => next() });
+
+                await model.addText('Question 1').message();
+                await model.addText('Question 2').json({ answer: 1 });
+                await model.addText('Question 3').json({ answer: 1 });
+
+                expect(requests.map(signatures)).to.deep.equal([[], [], ['sig-2']]);
+            });
+
+            it('should keep thinking on models that do not bind it to the system prompt', async () => {
+                const { model, requests } = createChat('opus50');
+
+                await model.addText('Question 1').message();
+                await model.addText('Question 2').json({ answer: 1 });
+
+                expect(signatures(requests[1])).to.deep.equal(['sig-1']);
+            });
+
+            it('should keep the history and its prefix when the changed request fails', async () => {
+                const { model, requests } = createChat('opus56');
+
+                await model.addText('Question 1').message();
+                global.fetch.onSecondCall().callsFake(async (url, request) => {
+                    requests.push(JSON.parse(request.body));
+                    return Response.json({ error: { message: 'overloaded' } }, { status: 529 });
+                });
+                await model.addText('Question 2').json({ answer: 1 }).then(
+                    () => expect.fail('Expected the request to fail'),
+                    () => {}
+                );
+                await model.message();
+
+                expect(requests.map(signatures)).to.deep.equal([[], [], ['sig-1']]);
+            });
+        });
+
         it('should keep full history when max_history is large enough', async () => {
             const model = ModelMix.new({
                 config: { debug: false, max_history: 100 }
