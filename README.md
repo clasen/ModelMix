@@ -216,6 +216,7 @@ ModelMix provides convenient shorthand methods for quickly accessing different A
 | `grok43()` | Grok | grok-4.3 | [\$1.25][6] | [\$2.50][6] |
 | `ergo10()` | OpenRouter | amazon/ergo-1.0 | [\$1.00][35] | [\$3.00][35] |
 | `museGlimmer30b()` | OpenRouter | meta/muse-glimmer-30b | [\$0.30][17] | [\$1.20][17] |
+| `museEmber11()` | OpenRouter | meta/muse-ember-1.1 | [\$0.07][37] | [\$0.35][37] |
 | `museEmber10()` | OpenRouter | meta/muse-ember | [\$0.10][32] | [\$0.50][32] |
 | `museWonder10()` | OpenRouter | meta/muse-wonder | [\$4.00][31] | [\$20.00][31] |
 | `museSpark12()` | OpenRouter | meta/muse-spark-1.2 | [\$1.25][25] | [\$4.25][25] |
@@ -236,6 +237,7 @@ ModelMix provides convenient shorthand methods for quickly accessing different A
 | `GLM53()` | OpenRouter | z-ai/glm-5.3 | [\$1.40][16] | [\$4.40][16] |
 | `GLM53Flash()` | OpenRouter | z-ai/glm-5.3-flash | [\$0.075][20] | [\$0.25][20] |
 | `GLM52()` | Together | zai-org/GLM-5.2 | [\$1.40][7] | [\$4.40][7] |
+| `minimaxM4()` | MiniMax | MiniMax-M4 | [\$0.80][38] | [\$3.10][38] |
 | `minimaxM31Flash()` | MiniMax | MiniMax-M3.1-Flash-Preview | — | — |
 | `minimaxM3()` | MiniMax | MiniMax-M3 | [\$0.30][9] | [\$1.20][9] |
 | `mimo26pro()` | MiMo | mimo-v2.6-pro | — | — |
@@ -259,6 +261,8 @@ Gemini 3.8 Flash, 3.7 Flash, and 3.6 Flash use Google's introductory standard pr
 `kimiK31Pro()` uses Moonshot's native `kimi-k3.1-pro` (1M context) and requires `MOONSHOT_API_KEY`; pass `mix: { openrouter: true }` to append `moonshotai/kimi-k3.1-pro` as its fallback. `kimiK31ProHighspeed()` selects `kimi-k3.1-pro-highspeed`, which Moonshot serves only on its own API at roughly two to three times the speed. Both always reason, accept `reasoning_effort` `low` / `high` / `max` (native default `max`), and fix their sampling parameters, so ModelMix strips `temperature`, `top_p`, `n`, and the penalties on the Moonshot route. Cached input costs $0.20 per 1M tokens.
 
 `museWonder10()` uses Meta's Muse Wonder 1.0 through OpenRouter (`meta/muse-wonder`) and requires `OPENROUTER_API_KEY`. It always reasons and accepts `minimal` through `max`; cached input costs $0.20 per 1M tokens. Muse Wonder Full is not available through the API.
+
+`museEmber11()` uses Meta's Muse Ember 1.1 through OpenRouter (`meta/muse-ember-1.1`), the cheaper successor to Muse Ember 1.0, with the same context window and effort levels; cached input costs $0.002 per 1M tokens.
 
 `museEmber10()` uses Meta's Muse Ember 1.0 through OpenRouter (`meta/muse-ember`) and requires `OPENROUTER_API_KEY`. It is Meta's smallest and most efficient Muse model (1M context), always reasons, and accepts `minimal` through `max`; cached input costs $0.004 per 1M tokens.
 
@@ -285,6 +289,8 @@ Every textual GPT-5 and GPT-6 shortcut in the table uses the official OpenAI API
 `qwen4max()` uses Fireworks by default; pass `mix: { openrouter: true }` for `qwen/qwen4-max`. `qwen435b()` is the open-weight Qwen4 35B A3B. Both accept text and image input, have a 1M context, and reason by default; effort `0` disables reasoning.
 
 OpenRouter fallbacks are disabled globally by default and are appended only with `mix.openrouter: true`. Shortcuts whose primary provider is OpenRouter, such as `qwen36plus()`, are unaffected. The multi-provider shortcuts also expose the current catalog alternatives: `qwen37plus()` supports Together; `kimiK3()` supports Fireworks, OpenRouter, and Together; `GLM52()` supports OpenRouter; and `minimaxM3()` supports Fireworks and OpenRouter.
+
+`minimaxM4()` uses MiniMax's native API (`MiniMax-M4`, 1M context, text and image input) and requires `MINIMAX_API_KEY`. It always reasons and accepts `reasoning_effort` from `low` to `max` (native default `max`). Cached input costs $0.05 per 1M tokens. Pass `mix: { fireworks: true, openrouter: true }` to use Fireworks and OpenRouter at the same price.
 
 `minimaxM31Flash()` uses MiniMax's native API with `MiniMax-M3.1-Flash-Preview`, a preview coding model with a 1M-token context window. MiniMax currently serves it only through Token Plan subscriptions, so `MINIMAX_API_KEY` must hold a Token Plan subscription key (`sk-cp-…`); pay-as-you-go keys are rejected and no per-token price is published. Pass `mix: { minimax: false, openrouter: true }` to use [`minimax/minimax-m3.1-flash`](https://openrouter.ai/minimax/minimax-m3.1-flash) through OpenRouter instead, priced at $0.075 input / $0.0075 cached input / $0.30 output per 1M tokens.
 
@@ -324,12 +330,14 @@ OpenRouter fallbacks are disabled globally by default and are appended only with
 [34]: https://openrouter.ai/xiaomi/mimo-v2.6-flash "MiMo V2.6 Flash on OpenRouter"
 [35]: https://openrouter.ai/amazon/ergo-1.0 "Amazon Ergo 1.0 on OpenRouter"
 [36]: https://openrouter.ai/z-ai/glm-5.4 "GLM 5.4 on OpenRouter"
+[37]: https://openrouter.ai/meta/muse-ember-1.1 "Muse Ember 1.1 on OpenRouter"
+[38]: https://platform.minimax.io/docs/guides/pricing-paygo "MiniMax Pay-as-you-go Pricing"
 
 `deepseekPro()` uses the pinned OpenRouter model `deepseek/deepseek-v4-pro-0813` and requires `OPENROUTER_API_KEY`. Use `chain('deepseekPro@100')` for maximum reasoning effort. Cost estimates use the listed base rates and $0.05808/M cached input tokens; actual rates may change, including provider and time-based pricing.
 
-By default `deepseekV41Flash()` uses the native DeepSeek API (`https://api.deepseek.com/chat/completions`, model `deepseek-flash`, currently V4.1 Flash) and requires `DEEPSEEK_API_KEY`; `MixDeepSeek` remains available for explicit `.attach()` calls. Use `chain('deepseekV41Flash@100')` for maximum reasoning effort. Native cost estimates use [peak rates](https://api-docs.deepseek.com/quick_start/pricing/): $0.30 input / $0.006 cached input / $1.20 output per 1M tokens; actual off-peak charges are half.
+By default `deepseekV41Flash()` uses the native DeepSeek API (`https://api.deepseek.com/chat/completions`, model `deepseek-flash`, currently V4.1 Flash 1214) and requires `DEEPSEEK_API_KEY`; `MixDeepSeek` remains available for explicit `.attach()` calls. Use `chain('deepseekV41Flash@100')` for maximum reasoning effort. Native cost estimates use [peak rates](https://api-docs.deepseek.com/quick_start/pricing/): $0.30 input / $0.006 cached input / $1.20 output per 1M tokens; actual off-peak charges are half.
 
-Optional routes: `mix: { fireworks: true }` selects `accounts/fireworks/models/deepseek-v4p1-flash` with `FIREWORKS_API_KEY`, priced at [$0.22 input / $0.007 cached input / $0.66 output per 1M tokens](https://fireworks.ai/models/deepseek-ai/deepseek-v4p1-flash), and `mix: { openrouter: true }` selects [`deepseek/deepseek-v4.1-flash-1017`](https://openrouter.ai/deepseek/deepseek-v4.1-flash-1017) with `OPENROUTER_API_KEY`, which accepts text and image input. With all three providers enabled the order is DeepSeek → Fireworks → OpenRouter.
+Optional routes: `mix: { fireworks: true }` selects `accounts/fireworks/models/deepseek-v4p1-flash-1214` with `FIREWORKS_API_KEY`, priced at [$0.15 input / $0.003 cached input / $0.60 output per 1M tokens](https://fireworks.ai/models/deepseek-ai/deepseek-v4p1-flash-1214), and `mix: { openrouter: true }` selects [`deepseek/deepseek-v4.1-flash-1214`](https://openrouter.ai/deepseek/deepseek-v4.1-flash-1214) with `OPENROUTER_API_KEY`, which accepts text and image input. With all three providers enabled the order is DeepSeek → Fireworks → OpenRouter.
 
 Each method accepts optional `options`, `config`, and (for multi-provider methods) `mix` parameters to customize behavior.  
 
@@ -369,7 +377,7 @@ ModelMix.new().effort(-1).minimaxM3().addText('...').message();
 | Gemini 3+ | `minimal` | `low` | `medium` | `high` | — | dynamic |
 | DeepSeek V4 | off | `low`↑ | `high`↑ | `high`↑ | `max`↑ | — |
 | MiniMax M3 | off | adaptive | adaptive | adaptive | adaptive | adaptive |
-| MiniMax M3.1 Flash | `low` | `medium` | `high` | `xhigh` | `max` | — |
+| MiniMax M4 and M3.1 Flash | `low` | `medium` | `high` | `xhigh` | `max` | — |
 
 ### Provider-specific behavior
 
@@ -388,7 +396,7 @@ ModelMix.new().effort(-1).minimaxM3().addText('...').message();
 - **Muse Wonder and Muse Ember:** 0–19 maps to `minimal`, then OpenAI's `low` / `medium` / `high` / `xhigh` bands, and 100 to `max`.
 - **GLM 5.4, GLM 5.3, and GLM 5.3 Flash:** reasoning is mandatory; 0–39 / 40–79 / 80–100 map to `low` / `high` / `max`; `-1` leaves the native `max` default unchanged.
 - **DeepSeek:** `↑` means thinking is enabled; `off` means it is disabled.
-- **MiniMax:** `off` maps to `thinking.disabled`; `adaptive` maps to `thinking.type=adaptive`. MiniMax M3.1 Flash Preview always reasons and uses `reasoning_effort` instead; `-1` leaves its native default unchanged.
+- **MiniMax:** `off` maps to `thinking.disabled`; `adaptive` maps to `thinking.type=adaptive`. MiniMax M4 and M3.1 Flash Preview always reason and use `reasoning_effort` instead; `-1` leaves their native default unchanged.
 - **Anthropic:** Claude 5, Fable, Opus 4.6+, Sonnet 4.6+, and Haiku 5.5 use adaptive thinking with `output_config.effort`. Haiku 4.5 uses `thinking.type=enabled` with `budget_tokens`. Effort `0` (or `@disabled`) sends `thinking.type=disabled` on models that accept it: Haiku 5.5, Opus 5, Opus 4.6–4.8, Sonnet 5, and Sonnet 4.6 (with `output_config.effort: low`), plus Haiku 4.5. Opus 5.6, Opus 5.5, Sonnet 5.6, Sonnet 5.5, and Fable reject disabled thinking, so `0` stays adaptive with `low` effort.
 - **Grok 4.6:** 0–39 / 40–59 / 60–79 / 80–100 map to `low` / `medium` / `high` / `xhigh`. Without effort, Grok uses its native `high` default.
 

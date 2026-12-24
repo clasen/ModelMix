@@ -197,7 +197,7 @@ describe('DeepSeek Model Registration Tests', () => {
         it('uses only Fireworks when selected and accounts for its cached input pricing', async () => {
             const scope = nock('https://api.fireworks.ai')
                 .post('/inference/v1/chat/completions', body => {
-                    expect(body.model).to.equal('accounts/fireworks/models/deepseek-v4p1-flash');
+                    expect(body.model).to.equal('accounts/fireworks/models/deepseek-v4p1-flash-1214');
                     expect(body.reasoning_effort).to.equal('max');
                     expect(body.thinking).to.deep.equal({ type: 'enabled' });
                     expect(body.temperature).to.equal(0.5);
@@ -222,7 +222,7 @@ describe('DeepSeek Model Registration Tests', () => {
             expect(await model.message()).to.equal('ok');
             expect(scope.isDone()).to.equal(true);
             expect(model.lastRaw.tokens).to.include({ input: 1000, cached: 400, output: 100 });
-            expect(model.lastRaw.tokens.cost).to.be.closeTo(0.0002008, 1e-12);
+            expect(model.lastRaw.tokens.cost).to.be.closeTo(0.0001512, 1e-12);
         });
 
         it('falls back from Fireworks to OpenRouter when both are enabled', async () => {
@@ -230,15 +230,15 @@ describe('DeepSeek Model Registration Tests', () => {
                 .post('/inference/v1/chat/completions')
                 .reply(503, { error: { message: 'Unavailable' } });
             const openrouter = nock('https://openrouter.ai')
-                .post('/api/v1/chat/completions', body => body.model === 'deepseek/deepseek-v4.1-flash-1017')
+                .post('/api/v1/chat/completions', body => body.model === 'deepseek/deepseek-v4.1-flash-1214')
                 .reply(200, { choices: [{ message: { content: 'fallback' } }] });
             const model = ModelMix.new({ config: { retry: { retries: 0 } } })
                 .deepseekV41Flash({ mix: { fireworks: true, openrouter: true } })
                 .addText('Hello');
 
             expect(model.models.map(({ key }) => key)).to.deep.equal([
-                'accounts/fireworks/models/deepseek-v4p1-flash',
-                'deepseek/deepseek-v4.1-flash-1017'
+                'accounts/fireworks/models/deepseek-v4p1-flash-1214',
+                'deepseek/deepseek-v4.1-flash-1214'
             ]);
             expect(await model.message()).to.equal('fallback');
             expect(fireworks.isDone()).to.equal(true);

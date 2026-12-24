@@ -80,7 +80,14 @@ describe('Muse Model Registration Tests', () => {
         })).to.equal(0.552);
     });
 
+    it('prices Muse Ember 1.1 with cached input', () => {
+        expect(ModelMix.calculateCost('meta/muse-ember-1.1', {
+            input: 1_000_000, cached: 500_000, output: 1_000_000
+        })).to.be.closeTo(0.386, 1e-10);
+    });
+
     for (const [shortcut, key] of [
+        ['museEmber11', 'meta/muse-ember-1.1'],
         ['museEmber10', 'meta/muse-ember'],
         ['museWonder10', 'meta/muse-wonder'],
         ['museSpark12', 'meta/muse-spark-1.2'],

@@ -63,6 +63,38 @@ describe('Provider expansion regressions', () => {
         expect(model.models[0].provider).to.be.instanceOf(MixFireworks);
     });
 
+    it('should send MiniMax M4 requests to the native MiniMax API and bill cached input', async () => {
+        const api = nock('https://api.minimax.io')
+            .post('/v1/chat/completions', body => {
+                expect(body.model).to.equal('MiniMax-M4');
+                expect(body.reasoning_effort).to.equal('max');
+                expect(body).not.to.have.property('thinking');
+                return true;
+            })
+            .reply(200, {
+                choices: [{ message: { role: 'assistant', content: 'ok' } }],
+                usage: { prompt_tokens: 1000, completion_tokens: 100, prompt_tokens_details: { cached_tokens: 400 } }
+            });
+        const model = ModelMix.new({ config: { apiKey: 'test-minimax-key' } }).chain('minimaxM4@max');
+
+        expect(model.models).to.have.length(1);
+        expect(model.models[0].provider).to.be.instanceOf(MixMiniMax);
+        expect(await model.addText('ping').message()).to.equal('ok');
+        expect(model.lastRaw.tokens.cost).to.be.closeTo(0.00081, 1e-12);
+        api.done();
+    });
+
+    it('should order MiniMax M4 routes as MiniMax, Fireworks, and OpenRouter', () => {
+        const model = ModelMix.new().minimaxM4({
+            mix: { minimax: true, fireworks: true, openrouter: true },
+            config: { apiKey: 'test-key' }
+        });
+
+        expect(model.models.map(({ key }) => key)).to.deep.equal([
+            'MiniMax-M4', 'accounts/fireworks/models/minimax-m4', 'minimax/minimax-m4'
+        ]);
+    });
+
     it('should send MiniMax M3.1 Flash Preview requests to the native MiniMax API', async () => {
         const originalMiniMaxApiKey = process.env.MINIMAX_API_KEY;
         process.env.MINIMAX_API_KEY = 'test-minimax-key';

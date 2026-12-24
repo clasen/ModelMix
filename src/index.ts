@@ -1923,6 +1923,7 @@ export interface ModelMix {
 
     // Multi-provider
     museGlimmer30b(args?: ModelAttachArgs): this;
+    museEmber11(args?: ModelAttachArgs): this;
     museEmber10(args?: ModelAttachArgs): this;
     museWonder10(args?: ModelAttachArgs): this;
     museSpark12(args?: ModelAttachArgs): this;
@@ -1938,6 +1939,7 @@ export interface ModelMix {
     kimiK3(args?: ModelAttachArgs): this;
     kimiK31Pro(args?: ModelAttachArgs): this;
     kimiK31ProHighspeed(args?: ModelAttachArgs): this;
+    minimaxM4(args?: ModelAttachArgs): this;
     minimaxM3(args?: ModelAttachArgs): this;
     /** MiniMax M3.1 Flash; the default native route requires a MiniMax Token Plan key in MINIMAX_API_KEY. */
     minimaxM31Flash(args?: ModelAttachArgs): this;

@@ -35,6 +35,8 @@ const mmix = await ModelMix.new(setup)
     .opus56() // (fallback 24) Anthropic claude-opus-5-6
     .sonnet56() // (fallback 25) Anthropic claude-sonnet-5-6
     .geminiHelium() // (fallback 26) Google gemini-helium
+    .minimaxM4() // (fallback 27) MiniMax MiniMax-M4
+    .museEmber11() // (fallback 28) OpenRouter meta/muse-ember-1.1
     .addText("What's your name?");
 
 console.log(await mmix.message());

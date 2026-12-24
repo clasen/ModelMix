@@ -161,7 +161,7 @@ describe('Unified effort scale', () => {
         });
 
         it('maps Muse Wonder and Muse Ember from minimal to max reasoning', () => {
-            for (const key of ['meta/muse-wonder', 'meta/muse-ember']) {
+            for (const key of ['meta/muse-wonder', 'meta/muse-ember', 'meta/muse-ember-1.1']) {
                 expect(mapEffort('openai', 0, key)).to.deep.equal({ reasoning_effort: 'minimal' });
                 expect(mapEffort('openai', 40, key)).to.deep.equal({ reasoning_effort: 'medium' });
                 expect(mapEffort('openai', 80, key)).to.deep.equal({ reasoning_effort: 'xhigh' });
@@ -503,6 +503,15 @@ describe('Unified effort scale', () => {
             expect(mapEffort('openai', 50, 'MiniMaxAI/MiniMax-M3')).to.deep.equal({
                 thinking: { type: 'adaptive' }
             });
+        });
+
+        it('maps MiniMax M4 to reasoning_effort on every route', () => {
+            for (const key of ['MiniMax-M4', 'minimax/minimax-m4', 'accounts/fireworks/models/minimax-m4']) {
+                for (const [effort, level] of [[0, 'low'], [30, 'medium'], [50, 'high'], [70, 'xhigh'], [100, 'max']]) {
+                    expect(mapEffort('openai', effort, key), `${key}@${effort}`).to.deep.equal({ reasoning_effort: level });
+                }
+                expect(mapEffort('openai', -1, key), key).to.equal(null);
+            }
         });
 
         it('maps MiniMax M3.1 Flash Preview to reasoning_effort without thinking', () => {

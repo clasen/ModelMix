@@ -131,6 +131,7 @@ export const MODEL_SHORTCUTS: Record<string, ModelShortcutSpec> = {
             together: 'meta-models/Muse-Glimmer-30B'
         }
     },
+    museEmber11: { provider: MixOpenRouter, key: 'meta/muse-ember-1.1' },
     museEmber10: { provider: MixOpenRouter, key: 'meta/muse-ember' },
     museWonder10: { provider: MixOpenRouter, key: 'meta/muse-wonder' },
     museSpark12: { provider: MixOpenRouter, key: 'meta/muse-spark-1.2' },
@@ -188,6 +189,14 @@ export const MODEL_SHORTCUTS: Record<string, ModelShortcutSpec> = {
     },
     kimiK31ProHighspeed: { provider: MixKimi, key: 'kimi-k3.1-pro-highspeed' },
 
+    minimaxM4: {
+        defaultMix: { minimax: true },
+        routes: {
+            minimax: 'MiniMax-M4',
+            fireworks: 'accounts/fireworks/models/minimax-m4',
+            openrouter: 'minimax/minimax-m4'
+        }
+    },
     minimaxM3: {
         defaultMix: { minimax: true },
         routes: {
@@ -216,8 +225,8 @@ export const MODEL_SHORTCUTS: Record<string, ModelShortcutSpec> = {
         defaultMix: { deepseek: true },
         routes: {
             deepseek: 'deepseek-flash',
-            fireworks: 'accounts/fireworks/models/deepseek-v4p1-flash',
-            openrouter: 'deepseek/deepseek-v4.1-flash-1017'
+            fireworks: 'accounts/fireworks/models/deepseek-v4p1-flash-1214',
+            openrouter: 'deepseek/deepseek-v4.1-flash-1214'
         }
     },
 

@@ -47,6 +47,17 @@ export const GEMINI_BANDS: Band[] = [
     [75, 100, 'high'],
 ];
 
+/** Models on the OpenAI family whose five levels start at low, so they share Anthropic's bands */
+const ANTHROPIC_BAND_MODELS = new Set([
+    'anthropic/claude-fable-5.2',
+    'anthropic/claude-fable-5.1',
+    'MiniMax-M4',
+    'minimax/minimax-m4',
+    'accounts/fireworks/models/minimax-m4',
+    'MiniMax-M3.1-Flash-Preview',
+    'minimax/minimax-m3.1-flash',
+]);
+
 const GLM5_BANDS: Band[] = [
     [0, 39, 'low'],
     [40, 79, 'high'],
@@ -71,6 +82,7 @@ const OPENAI_MODEL_LEVELS: Record<string, string[]> = {
     'meta/muse-glimmer-30b': ['low', 'medium', 'high'],
     'meta-models/Muse-Glimmer-30B': ['low', 'medium', 'high', 'xhigh'],
     'amazon/ergo-1.0': ['low', 'medium', 'high'],
+    'meta/muse-ember-1.1': ['minimal', 'low', 'medium', 'high', 'xhigh', 'max'],
     'meta/muse-ember': ['minimal', 'low', 'medium', 'high', 'xhigh', 'max'],
     'meta/muse-wonder': ['minimal', 'low', 'medium', 'high', 'xhigh', 'max'],
     'meta/muse-spark-1.2': ['minimal', 'low', 'medium', 'high', 'xhigh'],
@@ -99,6 +111,9 @@ const OPENAI_MODEL_LEVELS: Record<string, string[]> = {
     'kimi-k3.1-pro': ['low', 'high', 'max'],
     'kimi-k3.1-pro-highspeed': ['low', 'high', 'max'],
     'moonshotai/kimi-k3.1-pro': ['low', 'high', 'max'],
+    'MiniMax-M4': ['low', 'medium', 'high', 'xhigh', 'max'],
+    'minimax/minimax-m4': ['low', 'medium', 'high', 'xhigh', 'max'],
+    'accounts/fireworks/models/minimax-m4': ['low', 'medium', 'high', 'xhigh', 'max'],
     'MiniMax-M3.1-Flash-Preview': ['low', 'medium', 'high', 'xhigh', 'max'],
     'minimax/minimax-m3.1-flash': ['low', 'medium', 'high', 'xhigh', 'max'],
     'zai-org/GLM-5.2': ['high', 'xhigh'],
@@ -250,7 +265,7 @@ export function isMiniMax(modelKey: unknown): boolean {
     return typeof modelKey === 'string' && modelKey.toLowerCase().includes('minimax');
 }
 
-/** MiniMax models controlled by thinking.type; M3.1 Flash Preview uses reasoning_effort instead. */
+/** MiniMax models controlled by thinking.type; M4 and M3.1 Flash Preview use reasoning_effort instead. */
 function usesMiniMaxThinking(modelKey: unknown): boolean {
     return isMiniMax(modelKey) && !OPENAI_MODEL_LEVELS[modelKey as string];
 }
@@ -441,7 +456,7 @@ export function mapEffort(providerFamily: ProviderFamily | null | undefined, eff
         const supported = supportedOpenAILevels(modelKey);
         const desired = ['z-ai/glm-5.4', 'z-ai/glm-5.3', 'z-ai/glm-5.3-flash'].includes(modelKey as string)
             ? levelFromBands(normalized, GLM5_BANDS)
-            : ['anthropic/claude-fable-5.2', 'anthropic/claude-fable-5.1', 'MiniMax-M3.1-Flash-Preview', 'minimax/minimax-m3.1-flash'].includes(modelKey as string)
+            : ANTHROPIC_BAND_MODELS.has(modelKey as string)
                 ? levelFromBands(normalized, ANTHROPIC_BANDS)
                 : normalized === 100 && supported.includes('max')
                     ? 'max'
