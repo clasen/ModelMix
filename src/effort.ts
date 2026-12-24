@@ -47,7 +47,7 @@ export const GEMINI_BANDS: Band[] = [
     [75, 100, 'high'],
 ];
 
-const GLM53_BANDS: Band[] = [
+const GLM5_BANDS: Band[] = [
     [0, 39, 'low'],
     [40, 79, 'high'],
     [80, 100, 'max'],
@@ -81,6 +81,7 @@ const OPENAI_MODEL_LEVELS: Record<string, string[]> = {
     'accounts/fireworks/models/qwen3p8-2p4t-a95b': ['none', 'low', 'medium', 'high'],
     'qwen/qwen3.8-27b': ['low', 'medium', 'xhigh'],
     'qwen/qwen3.8-flash': ['low', 'medium', 'xhigh'],
+    'z-ai/glm-5.4': ['low', 'high', 'max'],
     'z-ai/glm-5.3': ['low', 'high', 'max'],
     'z-ai/glm-5.3-flash': ['low', 'high', 'max'],
     'grok-4.6': ['low', 'medium', 'high', 'xhigh'],
@@ -128,6 +129,7 @@ const MINIMAX_BANDS: Band[] = [
 
 /** Exact model → supported Gemini thinkingLevel values */
 const GEMINI_MODEL_LEVELS: Record<string, string[]> = {
+    'gemini-helium': ['minimal', 'low', 'medium', 'high', 'xhigh'],
     'gemini-4-neon': ['low', 'medium', 'high', 'xhigh'],
     'gemini-4-carbon': ['low', 'medium', 'high'],
     'gemini-4-argon': ['low', 'medium', 'high'],
@@ -291,7 +293,7 @@ export function usesAnthropicAdaptiveThinking(modelKey: unknown): boolean {
 
 /**
  * Adaptive Claude models that accept thinking.type=disabled. Fable / Mythos,
- * Opus 5.5, and Sonnet 5.5 reject it with a 400.
+ * Opus 5.5+, and Sonnet 5.5+ reject it with a 400.
  */
 const ANTHROPIC_ADAPTIVE_DISABLE_MODELS = new Set([
     'claude-opus-5',
@@ -363,8 +365,8 @@ export function mapAdaptiveEffort(providerFamily: ProviderFamily | null | undefi
         return { thinking: { type: 'adaptive' } };
     }
     if (providerFamily === 'google') {
-        // These models reject thinkingBudget; omitting thinking keeps their native default
-        if (['gemini-4-argon', 'gemini-3.8-flash', 'gemini-3.7-flash'].includes(modelKey as string)) return null;
+        // These models reject or do not document thinkingBudget; omitting thinking keeps their native default
+        if (['gemini-helium', 'gemini-4-argon', 'gemini-3.8-flash', 'gemini-3.7-flash'].includes(modelKey as string)) return null;
         // Gemini dynamic thinking: thinkingBudget -1 (2.5 official; accepted on 3.x as dynamic)
         return { thinkingConfig: { thinkingBudget: -1 } };
     }
@@ -437,8 +439,8 @@ export function mapEffort(providerFamily: ProviderFamily | null | undefined, eff
             return null;
         }
         const supported = supportedOpenAILevels(modelKey);
-        const desired = modelKey === 'z-ai/glm-5.3' || modelKey === 'z-ai/glm-5.3-flash'
-            ? levelFromBands(normalized, GLM53_BANDS)
+        const desired = ['z-ai/glm-5.4', 'z-ai/glm-5.3', 'z-ai/glm-5.3-flash'].includes(modelKey as string)
+            ? levelFromBands(normalized, GLM5_BANDS)
             : ['anthropic/claude-fable-5.2', 'anthropic/claude-fable-5.1', 'MiniMax-M3.1-Flash-Preview', 'minimax/minimax-m3.1-flash'].includes(modelKey as string)
                 ? levelFromBands(normalized, ANTHROPIC_BANDS)
                 : normalized === 100 && supported.includes('max')

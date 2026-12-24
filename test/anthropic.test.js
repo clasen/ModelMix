@@ -546,7 +546,53 @@ describe('Anthropic Model Registration Tests', () => {
         });
     });
 
+    describe('Claude Opus 5.6 and Sonnet 5.6', () => {
+        for (const { shortcut, key, cost } of [
+            { shortcut: 'opus56', key: 'claude-opus-5-6', cost: { uncachedInput: 4, cachedInput: 0.2, cacheWrite5m: 5, cacheWrite1h: 8, output: 20 } },
+            { shortcut: 'sonnet56', key: 'claude-sonnet-5-6', cost: { uncachedInput: 2, cachedInput: 0.1, cacheWrite5m: 2.5, cacheWrite1h: 4, output: 10 } }
+        ]) {
+            it(`should send ${shortcut} requests with always-on thinking and no sampling params`, async () => {
+                let requestBody;
+                const scope = nock('https://api.anthropic.com')
+                    .post('/v1/messages', body => {
+                        requestBody = body;
+                        return true;
+                    })
+                    .reply(200, {
+                        content: [{ type: 'text', text: 'Done' }],
+                        usage: { input_tokens: 10, output_tokens: 5 }
+                    });
+                const model = ModelMix.new({ options: { temperature: 0.5, top_p: 0.9, top_k: 40 } })
+                    .chain(`${shortcut}@0`)
+                    .addText('Hello');
+
+                expect(await model.message()).to.equal('Done');
+                expect(scope.isDone()).to.equal(true);
+                expect(requestBody.model).to.equal(key);
+                expect(requestBody).to.not.have.any.keys('temperature', 'top_p', 'top_k');
+                expect(requestBody.thinking).to.deep.equal({ type: 'adaptive', display: 'summarized' });
+                expect(requestBody.output_config).to.deep.equal({ effort: 'low' });
+            });
+
+            it(`should price ${shortcut} including cache reads and writes`, () => {
+                expect(ModelMix.calculateCostBreakdown(key, {
+                    input: 4_000_000,
+                    uncachedInput: 1_000_000,
+                    cached: 1_000_000,
+                    cacheWrite: 2_000_000,
+                    cacheWrite5m: 1_000_000,
+                    cacheWrite1h: 1_000_000,
+                    output: 1_000_000
+                })).to.include(cost);
+            });
+        }
+    });
+
     describe('Claude Sonnet 5.5', () => {
+        it('should bill cache reads at 5% of the input price', () => {
+            expect(ModelMix.calculateCost('claude-sonnet-5-5', { input: 1_000_000, cached: 1_000_000 })).to.equal(0.1);
+        });
+
         it('should preserve fluent registration and provider options', () => {
             const model = ModelMix.new();
 

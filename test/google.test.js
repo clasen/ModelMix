@@ -22,6 +22,21 @@ describe('Google message and JSON contracts', () => {
         });
     });
 
+    it('sends Gemini Helium xhigh requests and bills cached input and thinking', async () => {
+        const fetch = sinon.stub(global, 'fetch').resolves(Response.json({
+            candidates: [{ content: { parts: [{ text: 'OK' }] } }],
+            usageMetadata: {
+                promptTokenCount: 3000, cachedContentTokenCount: 2000,
+                candidatesTokenCount: 100, thoughtsTokenCount: 400
+            }
+        }));
+        const result = await ModelMix.new().chain('geminiHelium@xhigh').addText('Hi').raw();
+        const [url, request] = fetch.firstCall.args;
+        expect(new URL(url).pathname).to.equal('/v1beta/models/gemini-helium:generateContent');
+        expect(JSON.parse(request.body).generationConfig.thinkingConfig).to.deep.equal({ thinkingLevel: 'xhigh' });
+        expect(result.tokens.costBreakdown.total).to.be.closeTo(0.0054, 1e-9);
+    });
+
     for (const temperature of [0, 0.4]) {
         it(`forwards Gemini temperature ${temperature} and zero top_p`, async () => {
             const fetch = sinon.stub(global, 'fetch').resolves(Response.json({

@@ -90,18 +90,21 @@ export const MODEL_SHORTCUTS: Record<string, ModelShortcutSpec> = {
     },
     fable50: { provider: MixAnthropic, key: 'claude-fable-5' },
     fable5: { alias: 'fable50' },
+    opus56: { provider: MixAnthropic, key: 'claude-opus-5-6' },
     opus55: { provider: MixAnthropic, key: 'claude-opus-5-5' },
     opus50: { provider: MixAnthropic, key: 'claude-opus-5' },
     opus5: { alias: 'opus50' },
     opus48: { provider: MixAnthropic, key: 'claude-opus-4-8' },
     opus47: { provider: MixAnthropic, key: 'claude-opus-4-7' },
     opus46: { provider: MixAnthropic, key: 'claude-opus-4-6' },
+    sonnet56: { provider: MixAnthropic, key: 'claude-sonnet-5-6' },
     sonnet55: { provider: MixAnthropic, key: 'claude-sonnet-5-5' },
     sonnet50: { provider: MixAnthropic, key: 'claude-sonnet-5' },
     sonnet5: { alias: 'sonnet50' },
     haiku55: { provider: MixAnthropic, key: 'claude-haiku-5-5' },
     haiku45: { provider: MixAnthropic, key: 'claude-haiku-4-5-20251001' },
 
+    geminiHelium: { provider: MixGoogle, key: 'gemini-helium' },
     gemini4neon: { provider: MixGoogle, key: 'gemini-4-neon' },
     gemini4carbon: { provider: MixGoogle, key: 'gemini-4-carbon' },
     gemini4argon: { provider: MixGoogle, key: 'gemini-4-argon' },
@@ -225,6 +228,7 @@ export const MODEL_SHORTCUTS: Record<string, ModelShortcutSpec> = {
             openrouter: 'z-ai/glm-5.2'
         }
     },
+    GLM54: { provider: MixOpenRouter, key: 'z-ai/glm-5.4' },
     GLM53: { provider: MixOpenRouter, key: 'z-ai/glm-5.3' },
     GLM53Flash: { provider: MixOpenRouter, key: 'z-ai/glm-5.3-flash' }
 };

@@ -223,6 +223,15 @@ describe('Unified effort scale', () => {
             }
         });
 
+        it('maps GLM 5.4 to mandatory low, high, and max reasoning', () => {
+            const key = 'z-ai/glm-5.4';
+            expect(mapEffort('openai', 39, key)).to.deep.equal({ reasoning_effort: 'low' });
+            expect(mapEffort('openai', 40, key)).to.deep.equal({ reasoning_effort: 'high' });
+            expect(mapEffort('openai', 79, key)).to.deep.equal({ reasoning_effort: 'high' });
+            expect(mapEffort('openai', 80, key)).to.deep.equal({ reasoning_effort: 'max' });
+            expect(mapEffort('openai', -1, key)).to.equal(null);
+        });
+
         it('maps GLM 5.3 to mandatory low, high, and max reasoning', () => {
             const key = 'z-ai/glm-5.3';
             expect(mapEffort('openai', 39, key)).to.deep.equal({ reasoning_effort: 'low' });
@@ -311,7 +320,7 @@ describe('Unified effort scale', () => {
         });
 
         it('keeps Anthropic effort 0 adaptive where thinking cannot be disabled', () => {
-            for (const key of ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-fable-5-2', 'claude-fable-5']) {
+            for (const key of ['claude-opus-5-6', 'claude-sonnet-5-6', 'claude-opus-5-5', 'claude-sonnet-5-5', 'claude-fable-5-2', 'claude-fable-5']) {
                 expect(mapEffort('anthropic', 0, key), key).to.deep.equal({
                     thinking: { type: 'adaptive', display: 'summarized' },
                     output_config: { effort: 'low' }
@@ -381,6 +390,15 @@ describe('Unified effort scale', () => {
                 thinkingConfig: { thinkingLevel: 'high' }
             });
             expect(mapEffort('google', -1, 'gemini-3.8-flash')).to.equal(null);
+        });
+
+        it('maps Gemini Helium from minimal to xhigh without thinkingBudget', () => {
+            for (const [effort, thinkingLevel] of [[0, 'minimal'], [25, 'low'], [50, 'medium'], [99, 'high'], [100, 'xhigh']]) {
+                expect(mapEffort('google', effort, 'gemini-helium')).to.deep.equal({
+                    thinkingConfig: { thinkingLevel }
+                });
+            }
+            expect(mapEffort('google', -1, 'gemini-helium')).to.equal(null);
         });
 
         it('reserves maximum effort for Gemini 4 Neon xhigh and supports dynamic thinking', () => {

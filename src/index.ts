@@ -1858,12 +1858,14 @@ export interface ModelMix {
     fable51(args?: ModelAttachArgs): this;
     fable50(args?: ModelAttachArgs): this;
     fable5(args?: ModelAttachArgs): this;
+    opus56(args?: ModelAttachArgs): this;
     opus55(args?: ModelAttachArgs): this;
     opus50(args?: ModelAttachArgs): this;
     opus5(args?: ModelAttachArgs): this;
     opus48(args?: ModelAttachArgs): this;
     opus47(args?: ModelAttachArgs): this;
     opus46(args?: ModelAttachArgs): this;
+    sonnet56(args?: ModelAttachArgs): this;
     sonnet55(args?: ModelAttachArgs): this;
     sonnet50(args?: ModelAttachArgs): this;
     sonnet5(args?: ModelAttachArgs): this;
@@ -1871,6 +1873,7 @@ export interface ModelMix {
     haiku45(args?: ModelAttachArgs): this;
 
     // Google
+    geminiHelium(args?: ModelAttachArgs): this;
     gemini4neon(args?: ModelAttachArgs): this;
     gemini4carbon(args?: ModelAttachArgs): this;
     gemini4argon(args?: ModelAttachArgs): this;
@@ -1921,6 +1924,7 @@ export interface ModelMix {
     deepseekV4Flash(args?: ModelAttachArgs): this;
     deepseekV41Flash(args?: ModelAttachArgs): this;
     GLM52(args?: ModelAttachArgs): this;
+    GLM54(args?: ModelAttachArgs): this;
     GLM53(args?: ModelAttachArgs): this;
     GLM53Flash(args?: ModelAttachArgs): this;
 }

@@ -31,6 +31,10 @@ const mmix = await ModelMix.new(setup)
     .gemini4carbon() // (fallback 20) Google gemini-4-carbon
     .mimo26flash() // (fallback 21) OpenRouter xiaomi/mimo-v2.6-flash
     .ergo10() // (fallback 22) OpenRouter amazon/ergo-1.0
+    .GLM54() // (fallback 23) OpenRouter z-ai/glm-5.4
+    .opus56() // (fallback 24) Anthropic claude-opus-5-6
+    .sonnet56() // (fallback 25) Anthropic claude-sonnet-5-6
+    .geminiHelium() // (fallback 26) Google gemini-helium
     .addText("What's your name?");
 
 console.log(await mmix.message());

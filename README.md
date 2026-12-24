@@ -190,18 +190,21 @@ ModelMix provides convenient shorthand methods for quickly accessing different A
 | `fable52()` | Anthropic | claude-fable-5-2 | [\$8.00][2] | [\$40.00][2] |
 | `fable51()` | Anthropic | claude-fable-5-1 | [\$10.00][2] | [\$50.00][2] |
 | `fable5()` | Anthropic | claude-fable-5 | [\$10.00][2] | [\$50.00][2] |
+| `opus56()` | Anthropic | claude-opus-5-6 | [\$4.00][2] | [\$20.00][2] |
 | `opus55()` | Anthropic | claude-opus-5-5 | [\$4.00][2] | [\$20.00][2] |
 | `opus5()` | Anthropic | claude-opus-5 | [\$5.00][2] | [\$25.00][2] |
 | `opus48()` | Anthropic | claude-opus-4-8 | [\$5.00][2] | [\$25.00][2] |
 | `opus47()` | Anthropic | claude-opus-4-7 | [\$5.00][2] | [\$25.00][2] |
 | `opus46()` | Anthropic | claude-opus-4-6 | [\$5.00][2] | [\$25.00][2] |
+| `sonnet56()` | Anthropic | claude-sonnet-5-6 | [\$2.00][2] | [\$10.00][2] |
 | `sonnet55()` | Anthropic | claude-sonnet-5-5 | [\$2.00][2] | [\$10.00][2] |
 | `sonnet5()` | Anthropic | claude-sonnet-5 | [\$3.00][2] | [\$15.00][2] |
 | `haiku55()` | Anthropic | claude-haiku-5-5 | [\$0.10][2] | [\$0.50][2] |
 | `haiku45()` | Anthropic | claude-haiku-4-5-20251001 | [\$1.00][2] | [\$5.00][2] |
+| `geminiHelium()` | Google | gemini-helium | [\$1.50][3] | [\$7.50][3] |
 | `gemini4neon()` | Google | gemini-4-neon | [\$3.00][3] | [\$15.00][3] |
-| `gemini4carbon()` | Google | gemini-4-carbon | [\$2.00][3] | [\$10.00][3] |
-| `gemini4argon()` | Google | gemini-4-argon | [\$2.00][3] | [\$10.00][3] |
+| `gemini4carbon()` | Google | gemini-4-carbon | [\$4.00][3] | [\$20.00][3] |
+| `gemini4argon()` | Google | gemini-4-argon | [\$4.00][3] | [\$20.00][3] |
 | `gemini38flash()` | Google | gemini-3.8-flash | [\$0.75][3] | [\$3.75][3] |
 | `gemini37flash()` | Google | gemini-3.7-flash | [\$0.75][3] | [\$3.75][3] |
 | `gemini36flash()` | Google | gemini-3.6-flash | [\$0.75][3] | [\$3.75][3] |
@@ -229,6 +232,7 @@ ModelMix provides convenient shorthand methods for quickly accessing different A
 | `deepseekV41Flash()` | DeepSeek | deepseek-flash | [\$0.30][29] | [\$1.20][29] |
 | `deepseekV4Pro()` | OpenRouter | deepseek/deepseek-v4-pro | [\$0.83669][12] | [\$1.544][12] |
 | `deepseekPro()` | OpenRouter | deepseek/deepseek-v4-pro-0813 | [\$0.5808][28] | [\$1.7424][28] |
+| `GLM54()` | OpenRouter | z-ai/glm-5.4 | [\$1.40][36] | [\$4.40][36] |
 | `GLM53()` | OpenRouter | z-ai/glm-5.3 | [\$1.40][16] | [\$4.40][16] |
 | `GLM53Flash()` | OpenRouter | z-ai/glm-5.3-flash | [\$0.075][20] | [\$0.25][20] |
 | `GLM52()` | Together | zai-org/GLM-5.2 | [\$1.40][7] | [\$4.40][7] |
@@ -244,11 +248,13 @@ ModelMix provides convenient shorthand methods for quickly accessing different A
 
 Gemini 3.8 Flash, 3.7 Flash, and 3.6 Flash use Google's introductory standard pricing through December 31, 2026; standard rates double on January 1, 2027.
 
+`geminiHelium()` uses Google's [`gemini-helium`](https://aistudio.google.com/docs/models/gemini-helium) (1M context). It accepts `minimal`, `low`, `medium`, `high`, and `xhigh` thinking levels; `effort(-1)` keeps the native default. Cached input costs $0.075 per 1M tokens, and thinking tokens count as output.
+
 `gemini4neon()` uses [Gemini 4 Neon](https://aistudio.google.com/docs/models/gemini-4-neon) on the paid Gemini API tier. It defaults to `high` and supports `low`, `medium`, `high`, and `xhigh`. Use `.chain('gemini4neon@xhigh')` for maximum reasoning. Cached input costs $0.15 per 1M tokens. Thinking tokens count as output.
 
-`gemini4argon()` uses Google's `gemini-4-argon` (1M context). Its listed prices are Google's introductory rates through November 30, 2026 ($0.10 cached input per 1M tokens); from December 1, 2026 they double to $4.00 / $20.00. Gemini 4 Argon accepts only `low`, `medium` (native default), and `high` thinking levels and rejects `thinkingBudget`.
+`gemini4argon()` uses Google's `gemini-4-argon` (1M context). Cached input costs $0.20 per 1M tokens. Gemini 4 Argon accepts only `low`, `medium` (native default), and `high` thinking levels and rejects `thinkingBudget`.
 
-`gemini4carbon()` uses Google's `gemini-4-carbon` (1M context), Google's frontier Gemini 4 model for coding, agentic, and complex reasoning work. It shares Argon's introductory pricing through November 30, 2026 ($0.10 cached input per 1M tokens), doubling to $4.00 / $20.00 from December 1, 2026. Gemini 4 Carbon accepts `low`, `medium`, and `high` thinking levels; unlike Argon it accepts dynamic `thinkingBudget: -1`, which `effort(-1)` sends.
+`gemini4carbon()` uses Google's `gemini-4-carbon` (1M context), Google's frontier Gemini 4 model for coding, agentic, and complex reasoning work. Cached input costs $0.20 per 1M tokens. Gemini 4 Carbon accepts `low`, `medium`, and `high` thinking levels; unlike Argon it accepts dynamic `thinkingBudget: -1`, which `effort(-1)` sends.
 
 `kimiK31Pro()` uses Moonshot's native `kimi-k3.1-pro` (1M context) and requires `MOONSHOT_API_KEY`; pass `mix: { openrouter: true }` to append `moonshotai/kimi-k3.1-pro` as its fallback. `kimiK31ProHighspeed()` selects `kimi-k3.1-pro-highspeed`, which Moonshot serves only on its own API at roughly two to three times the speed. Both always reason, accept `reasoning_effort` `low` / `high` / `max` (native default `max`), and fix their sampling parameters, so ModelMix strips `temperature`, `top_p`, `n`, and the penalties on the Moonshot route. Cached input costs $0.20 per 1M tokens.
 
@@ -258,7 +264,11 @@ Gemini 3.8 Flash, 3.7 Flash, and 3.6 Flash use Google's introductory standard pr
 
 `ergo10()` uses Amazon's Ergo 1.0 through OpenRouter (`amazon/ergo-1.0`) and requires `OPENROUTER_API_KEY`. It is an open-weight Mixture-of-Experts reasoning model (1M context, 128K output, text only). Reasoning is always on and cannot be disabled; effort maps to `low`, `medium`, or `high`. Reasoning tokens share the output budget, so keep `max_tokens` at 2048 or more.
 
+`GLM54()` uses Z.ai's GLM 5.4 through OpenRouter (`z-ai/glm-5.4`) and requires `OPENROUTER_API_KEY`. It is an open-weight reasoning model (1M context) and the first GLM flagship that accepts images. Cached input costs $0.26 per 1M tokens.
+
 `museGlimmer30b()` uses OpenRouter by default. Together is available through `mix.together`.
+
+`opus56()` and `sonnet56()` use Anthropic's `claude-opus-5-6` and `claude-sonnet-5-6` (1M context, 128K output) and support unified effort, including `.chain('opus56@high')`. Thinking is always on with a native `medium` effort; `thinking` types `disabled` and `between_tools`, forced tool choices (`any` / `tool`), and assistant prefill are rejected. Cached input costs $0.20 and $0.10 per 1M tokens. Opus 5.6 also requires [30-day data retention](https://platform.claude.com/docs/en/models/opus-5-6/overview) unless your organization is eligible for zero data retention.
 
 `sonnet55()` uses Anthropic's `claude-sonnet-5-5` and supports unified effort, including `.chain('sonnet55@high')`. Existing `sonnet5()` / `sonnet50()` still select Sonnet 5. Sonnet 5.5 uses adaptive thinking by default; to disable up-front thinking, pass `options: { thinking: { type: 'between_tools' }, output_config: { effort: 'high' } }` (only `low`, `medium`, and `high` are supported in this mode). Forced tool choices (`any` / `tool`) are not supported. See the [Sonnet 5.5 documentation](https://platform.claude.com/docs/en/models/sonnet-5-5/overview).
 
@@ -313,6 +323,7 @@ OpenRouter fallbacks are disabled globally by default and are appended only with
 [33]: https://openrouter.ai/anthropic/claude-fable-5.2 "Claude Fable 5.2 on OpenRouter"
 [34]: https://openrouter.ai/xiaomi/mimo-v2.6-flash "MiMo V2.6 Flash on OpenRouter"
 [35]: https://openrouter.ai/amazon/ergo-1.0 "Amazon Ergo 1.0 on OpenRouter"
+[36]: https://openrouter.ai/z-ai/glm-5.4 "GLM 5.4 on OpenRouter"
 
 `deepseekPro()` uses the pinned OpenRouter model `deepseek/deepseek-v4-pro-0813` and requires `OPENROUTER_API_KEY`. Use `chain('deepseekPro@100')` for maximum reasoning effort. Cost estimates use the listed base rates and $0.05808/M cached input tokens; actual rates may change, including provider and time-based pricing.
 
@@ -362,6 +373,7 @@ ModelMix.new().effort(-1).minimaxM3().addText('...').message();
 
 ### Provider-specific behavior
 
+- **Gemini Helium** uses the Gemini 3+ bands for 0–99 and maps 100 to `xhigh`; `-1` leaves the native default unchanged.
 - **Gemini 4 Neon** maps 0–49 to `low`, 50–74 to `medium`, 75–99 to `high`, and 100 to `xhigh`. Use `-1` for dynamic `thinkingBudget`.
 - **Gemini:** Gemini 3+ uses bands 0–24 / 25–49 / 50–74 / 75–100. Gemini 4 Carbon, 4 Argon, 3.8 Flash, and 3.7 Flash clamp these bands to `low` / `low` / `medium` / `high`; `-1` leaves the native `medium` default of Argon, 3.8 Flash, and 3.7 Flash unchanged and sends dynamic `thinkingBudget: -1` to Carbon. Gemini 2.5 maps 0–100 to `thinkingBudget`.
 - **GPT-6.3 Astra, GPT-6.2 Astra, and GPT-6.2 Sol:** use the same bands as Astra because they do not support `none`: 0–39 maps to `low`, 40–59 to `medium`, 60–79 to `high`, 80–99 to `xhigh`, and 100 to `max`. [6.3 Astra model details](https://developers.openai.com/api/docs/models/gpt-6.3-astra), [6.2 Astra model details](https://developers.openai.com/api/docs/models/gpt-6.2-astra), [Sol model details](https://developers.openai.com/api/docs/models/gpt-6.2-sol). Cache reads cost $0.40 for both Astra models and $0.10 for Sol, and cache writes $10.00 and $2.50 per 1M tokens; requests over 272K input tokens apply 2× input/cache and 1.5× output rates.
@@ -374,10 +386,10 @@ ModelMix.new().effort(-1).minimaxM3().addText('...').message();
 - **Qwen 3.8 27B and Flash:** 0–39 / 40–79 / 80–100 map to `low` / `medium` / `xhigh`; `-1` leaves the native `xhigh` default unchanged. Qwen 3.8 Flash is the managed production version based on the open-weight Flash-Next architecture.
 - **Kimi K3 and K3.1 Pro:** reasoning is mandatory; 0–59 maps to `low`, 60–99 to `high`, and 100 to `max`; `-1` leaves the native `max` default unchanged.
 - **Muse Wonder and Muse Ember:** 0–19 maps to `minimal`, then OpenAI's `low` / `medium` / `high` / `xhigh` bands, and 100 to `max`.
-- **GLM 5.3 and GLM 5.3 Flash:** reasoning is mandatory; 0–39 / 40–79 / 80–100 map to `low` / `high` / `max`; `-1` leaves the native `max` default unchanged.
+- **GLM 5.4, GLM 5.3, and GLM 5.3 Flash:** reasoning is mandatory; 0–39 / 40–79 / 80–100 map to `low` / `high` / `max`; `-1` leaves the native `max` default unchanged.
 - **DeepSeek:** `↑` means thinking is enabled; `off` means it is disabled.
 - **MiniMax:** `off` maps to `thinking.disabled`; `adaptive` maps to `thinking.type=adaptive`. MiniMax M3.1 Flash Preview always reasons and uses `reasoning_effort` instead; `-1` leaves its native default unchanged.
-- **Anthropic:** Claude 5, Fable, Opus 4.6+, Sonnet 4.6+, and Haiku 5.5 use adaptive thinking with `output_config.effort`. Haiku 4.5 uses `thinking.type=enabled` with `budget_tokens`. Effort `0` (or `@disabled`) sends `thinking.type=disabled` on models that accept it: Haiku 5.5, Opus 5, Opus 4.6–4.8, Sonnet 5, and Sonnet 4.6 (with `output_config.effort: low`), plus Haiku 4.5. Opus 5.5, Sonnet 5.5, and Fable reject disabled thinking, so `0` stays adaptive with `low` effort.
+- **Anthropic:** Claude 5, Fable, Opus 4.6+, Sonnet 4.6+, and Haiku 5.5 use adaptive thinking with `output_config.effort`. Haiku 4.5 uses `thinking.type=enabled` with `budget_tokens`. Effort `0` (or `@disabled`) sends `thinking.type=disabled` on models that accept it: Haiku 5.5, Opus 5, Opus 4.6–4.8, Sonnet 5, and Sonnet 4.6 (with `output_config.effort: low`), plus Haiku 4.5. Opus 5.6, Opus 5.5, Sonnet 5.6, Sonnet 5.5, and Fable reject disabled thinking, so `0` stays adaptive with `low` effort.
 - **Grok 4.6:** 0–39 / 40–59 / 60–79 / 80–100 map to `low` / `medium` / `high` / `xhigh`. Without effort, Grok uses its native `high` default.
 
 `-1` uses the provider's adaptive or dynamic mode when available; otherwise it is a no-op. Effort levels are clamped to each model's supported range.
