@@ -209,7 +209,7 @@ Use `.effort(n)` (or `config.effort`) to enable Anthropic thinking — e.g. `.ef
 ### Google
 `geminiHelium()` `gemini4neon()` `gemini4carbon()` `gemini4argon()` `gemini38flash()` `gemini37flash()` `gemini36flash()` `gemini35flash()` `gemini35flashLite()` `gemini31flashLite()`
 
-Gemini Helium supports `minimal` through `xhigh`: 0–99 follows the Gemini bands, 100 maps to `xhigh`, and `-1` keeps the native default. Gemini 4 Neon defaults to `high`. Effort 0–49 maps to `low`, 50–74 to `medium`, 75–99 to `high`, and 100 to `xhigh`. Use `.chain('gemini4neon@xhigh')` for maximum reasoning or `-1` for dynamic thinking.
+Gemini Helium supports `minimal` through `xhigh`: 0–99 follows the Gemini bands, 100 maps to `xhigh`, and `-1` keeps the native default. Gemini 4 Neon defaults to `high`. Effort 0–49 maps to `low`, 50–74 to `medium`, 75–99 to `high`, and 100 to `xhigh`. Use `.chain('gemini4neon@xhigh')` for maximum reasoning or `-1` for dynamic thinking. Google no longer offers Gemini 4 Argon to new users (404); prefer `gemini4carbon()`.
 
 ### Grok
 `grok47()` `grok46()` `grok43()`

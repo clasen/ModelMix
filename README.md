@@ -254,7 +254,7 @@ Gemini 3.8 Flash, 3.7 Flash, and 3.6 Flash use Google's introductory standard pr
 
 `gemini4neon()` uses [Gemini 4 Neon](https://aistudio.google.com/docs/models/gemini-4-neon) on the paid Gemini API tier. It defaults to `high` and supports `low`, `medium`, `high`, and `xhigh`. Use `.chain('gemini4neon@xhigh')` for maximum reasoning. Cached input costs $0.15 per 1M tokens. Thinking tokens count as output.
 
-`gemini4argon()` uses Google's `gemini-4-argon` (1M context). Cached input costs $0.20 per 1M tokens. Gemini 4 Argon accepts only `low`, `medium` (native default), and `high` thinking levels and rejects `thinkingBudget`.
+`gemini4argon()` uses Google's `gemini-4-argon` (1M context). Google no longer offers it to new users, whose requests fail with a 404; use `gemini4carbon()` instead. Cached input costs $0.20 per 1M tokens. Gemini 4 Argon accepts only `low`, `medium` (native default), and `high` thinking levels and rejects `thinkingBudget`.
 
 `gemini4carbon()` uses Google's `gemini-4-carbon` (1M context), Google's frontier Gemini 4 model for coding, agentic, and complex reasoning work. Cached input costs $0.20 per 1M tokens. Gemini 4 Carbon accepts `low`, `medium`, and `high` thinking levels; unlike Argon it accepts dynamic `thinkingBudget: -1`, which `effort(-1)` sends.
 
