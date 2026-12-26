@@ -5,6 +5,7 @@ import {
     normalizeContentCache,
     stripContentCacheMetadata
 } from '../content-cache';
+import { usesThinkingToggle } from '../../effort';
 import { resolveProviderApiKey } from '../provider-api-key';
 import { normalizeTokenUsage, extractCacheTokens, extractCacheWriteTokens } from '../token-usage';
 import { normalizeOpenAIOptions } from './openai-options';
@@ -630,6 +631,12 @@ export class MixOpenRouter extends MixOpenAI {
             delete options.temperature;
             delete options.top_p;
             delete options.top_k;
+        }
+        // OpenRouter hosts can ignore thinking.type; reasoning_effort "none" turns reasoning off on all of them.
+        const thinking = options.thinking as { type?: string } | undefined;
+        if (thinking?.type === 'disabled' && usesThinkingToggle(options.model)) {
+            delete options.thinking;
+            options.reasoning_effort = 'none';
         }
         return super.create({ config, options, signal });
     }

@@ -20,15 +20,13 @@ describe('DeepSeek Model Registration Tests', () => {
     describe('DeepSeek V4 Pro 0813 requests', () => {
         afterEach(() => nock.cleanAll());
 
-        for (const [effort, level] of [[0, undefined], [20, 'low'], [60, 'high'], [100, 'max'], [-1, undefined]]) {
+        for (const [effort, level] of [[0, 'none'], [20, 'low'], [60, 'high'], [100, 'max'], [-1, undefined]]) {
             it(`sends the exact model ID through chain() at effort ${effort} and accounts for cached input`, async () => {
                 const scope = nock('https://openrouter.ai')
                     .post('/api/v1/chat/completions', body => {
                         expect(body.model).to.equal('deepseek/deepseek-v4-pro-0813');
                         expect(body.reasoning_effort).to.equal(level);
-                        expect(body.thinking).to.deep.equal(effort === -1
-                            ? undefined
-                            : { type: effort === 0 ? 'disabled' : 'enabled' });
+                        expect(body.thinking).to.deep.equal(effort > 0 ? { type: 'enabled' } : undefined);
                         return true;
                     })
                     .reply(200, {

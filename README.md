@@ -395,8 +395,8 @@ ModelMix.new().effort(-1).minimaxM3().addText('...').message();
 - **Kimi K3 and K3.1 Pro:** reasoning is mandatory; 0–59 maps to `low`, 60–99 to `high`, and 100 to `max`; `-1` leaves the native `max` default unchanged.
 - **Muse Wonder and Muse Ember:** 0–19 maps to `minimal`, then OpenAI's `low` / `medium` / `high` / `xhigh` bands, and 100 to `max`.
 - **GLM 5.4, GLM 5.3, and GLM 5.3 Flash:** reasoning is mandatory; 0–39 / 40–79 / 80–100 map to `low` / `high` / `max`; `-1` leaves the native `max` default unchanged.
-- **DeepSeek:** `↑` means thinking is enabled; `off` means it is disabled.
-- **MiniMax:** `off` maps to `thinking.disabled`; `adaptive` maps to `thinking.type=adaptive`. MiniMax M4 and M3.1 Flash Preview always reason and use `reasoning_effort` instead; `-1` leaves their native default unchanged.
+- **DeepSeek:** `↑` means thinking is enabled; `off` means it is disabled. OpenRouter routes send `off` as `reasoning_effort: 'none'`.
+- **MiniMax:** `off` maps to `thinking.disabled` (`reasoning_effort: 'none'` on OpenRouter); `adaptive` maps to `thinking.type=adaptive`. With reasoning off, MiniMax M3 can skip tool calls, so keep effort above 0 when using tools. MiniMax M4 and M3.1 Flash Preview always reason and use `reasoning_effort` instead; `-1` leaves their native default unchanged.
 - **Anthropic:** Claude 5, Fable, Opus 4.6+, Sonnet 4.6+, and Haiku 5.5 use adaptive thinking with `output_config.effort`. Haiku 4.5 uses `thinking.type=enabled` with `budget_tokens`. Effort `0` (or `@disabled`) sends `thinking.type=disabled` on models that accept it: Haiku 5.5, Opus 5, Opus 4.6–4.8, Sonnet 5, and Sonnet 4.6 (with `output_config.effort: low`), plus Haiku 4.5. Opus 5.6, Opus 5.5, Sonnet 5.6, Sonnet 5.5, and Fable reject disabled thinking, so `0` stays adaptive with `low` effort.
 - **Grok 4.6:** 0–39 / 40–59 / 60–79 / 80–100 map to `low` / `medium` / `high` / `xhigh`. Without effort, Grok uses its native `high` default.
 

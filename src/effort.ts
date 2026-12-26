@@ -270,6 +270,11 @@ function usesMiniMaxThinking(modelKey: unknown): boolean {
     return isMiniMax(modelKey) && !OPENAI_MODEL_LEVELS[modelKey as string];
 }
 
+/** OpenAI-compatible models whose native APIs switch reasoning through thinking.type. */
+export function usesThinkingToggle(modelKey: unknown): boolean {
+    return isDeepSeekV4(modelKey) || usesMiniMaxThinking(modelKey);
+}
+
 /** Max budget_tokens when mapping unified effort onto manual Anthropic thinking. */
 export const ANTHROPIC_MANUAL_BUDGET_MAX = 16384;
 
@@ -411,7 +416,7 @@ export function hasNativeEffort(family: ProviderFamily | null | undefined, optio
     if (family === 'openai') {
         if (options.reasoning_effort != null && options.reasoning_effort !== '') return true;
         // DeepSeek / MiniMax use thinking.type as the on/off (or adaptive) control
-        if ((isDeepSeekV4(modelKey) || usesMiniMaxThinking(modelKey)) && options.thinking != null) return true;
+        if (usesThinkingToggle(modelKey) && options.thinking != null) return true;
         return false;
     }
     if (family === 'anthropic') {

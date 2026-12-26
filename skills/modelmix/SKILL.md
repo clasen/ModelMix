@@ -224,7 +224,7 @@ Gemini Helium supports `minimal` through `xhigh`: 0–99 follows the Gemini band
 `kimiK31Pro()` `kimiK31ProHighspeed()` `kimiK3()` — require `MOONSHOT_API_KEY`. `kimiK31Pro()` can append OpenRouter through `mix`; `kimiK31ProHighspeed()` is Moonshot-only; `kimiK3()` also supports Fireworks, OpenRouter, and Together through `mix`.
 
 ### MiniMax
-`minimaxM4()` `minimaxM3()` `minimaxM31Flash()` — `minimaxM4()` uses `MiniMax-M4` with `MINIMAX_API_KEY`; Fireworks and OpenRouter are available through `mix`. `minimaxM31Flash()` uses `MiniMax-M3.1-Flash-Preview`, which MiniMax currently serves only with a Token Plan subscription key (`sk-cp-…`) in `MINIMAX_API_KEY`; `mix: { minimax: false, openrouter: true }` uses `minimax/minimax-m3.1-flash` on OpenRouter instead.
+`minimaxM4()` `minimaxM3()` `minimaxM31Flash()` — `minimaxM4()` uses `MiniMax-M4` with `MINIMAX_API_KEY`; Fireworks and OpenRouter are available through `mix`. `minimaxM3()` can skip tool calls at effort `0`; keep effort above 0 when using tools. `minimaxM31Flash()` uses `MiniMax-M3.1-Flash-Preview`, which MiniMax currently serves only with a Token Plan subscription key (`sk-cp-…`) in `MINIMAX_API_KEY`; `mix: { minimax: false, openrouter: true }` uses `minimax/minimax-m3.1-flash` on OpenRouter instead.
 
 ### MiMo
 `mimo26pro()` — uses OpenRouter (`xiaomi/mimo-v2.6-pro`) by default; the native API requires `MIMO_API_KEY` and `mix: { mimo: true }`.

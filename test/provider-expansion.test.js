@@ -63,6 +63,49 @@ describe('Provider expansion regressions', () => {
         expect(model.models[0].provider).to.be.instanceOf(MixFireworks);
     });
 
+    describe('OpenRouter reasoning toggle', () => {
+        const request = async (attach, reply = { choices: [{ message: { role: 'assistant', content: 'ok' } }] }) => {
+            let sent;
+            const api = nock('https://openrouter.ai')
+                .post('/api/v1/chat/completions', body => { sent = body; return true; })
+                .reply(200, reply);
+            const model = attach(ModelMix.new({ config: { apiKey: 'test-key' } }));
+            expect(await model.addText('ping').message()).to.equal('ok');
+            api.done();
+            return sent;
+        };
+        const routes = {
+            deepseekV41Flash: { mix: { deepseek: false, openrouter: true } },
+            deepseekV4Flash: {},
+            deepseekV4Pro: {},
+            deepseekPro: {},
+            minimaxM3: { mix: { minimax: false, openrouter: true } }
+        };
+
+        for (const [shortcut, args] of Object.entries(routes)) {
+            it(`turns reasoning off for ${shortcut} at effort 0`, async () => {
+                const body = await request(model => model[shortcut]({ ...args, config: { effort: 0 } }));
+
+                expect(body.reasoning_effort).to.equal('none');
+                expect(body).not.to.have.property('thinking');
+            });
+        }
+
+        it('turns reasoning off when thinking is disabled natively', async () => {
+            const body = await request(model => model.deepseekV4Flash({ options: { thinking: { type: 'disabled' } } }));
+
+            expect(body.reasoning_effort).to.equal('none');
+            expect(body).not.to.have.property('thinking');
+        });
+
+        it('keeps reasoning on above effort 0', async () => {
+            const body = await request(model => model.deepseekV4Flash({ config: { effort: 100 } }));
+
+            expect(body.reasoning_effort).to.equal('max');
+            expect(body.thinking).to.deep.equal({ type: 'enabled' });
+        });
+    });
+
     it('should send MiniMax M4 requests to the native MiniMax API and bill cached input', async () => {
         const api = nock('https://api.minimax.io')
             .post('/v1/chat/completions', body => {
