@@ -30,7 +30,7 @@ describe('Token Usage Tracking', () => {
 
     it('preserves Gemini stream thinking usage from the final metadata', async () => {
         const { Readable } = require('node:stream');
-        const data = { usageMetadata: { promptTokenCount: 22, candidatesTokenCount: 5, thoughtsTokenCount: 99, totalTokenCount: 126 } };
+        const data = { candidates: [{ content: { parts: [{ text: 'OK' }] }, finishReason: 'STOP' }], usageMetadata: { promptTokenCount: 22, candidatesTokenCount: 5, thoughtsTokenCount: 99, totalTokenCount: 126 } };
         const result = await new MixGoogle().processStream({ data: Readable.from([`data: ${JSON.stringify(data)}\n\n`]) });
         expect(result.tokens).to.include({ input: 22, output: 5, thinking: 99, total: 126 });
     });

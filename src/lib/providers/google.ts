@@ -1,4 +1,5 @@
-import { fetchJsonResponse } from '../../http-client';
+import type { Readable } from 'stream';
+import { fetchJsonResponse, fetchStreamResponse } from '../../http-client';
 import { configForDebug } from '../provider-debug';
 import { resolveProviderApiKey } from '../provider-api-key';
 import { formatJSON } from '../debug-format';
@@ -17,6 +18,7 @@ import type {
     CreateArgs,
     ModelMixOptions,
     ModelMixResult,
+    StreamCallback,
     TokenUsage,
     ToolCall,
     ToolDefinition
@@ -138,9 +140,9 @@ export class MixGoogle extends MixCustom {
 
     async create({ config = {}, options = {}, signal }: CreateArgs = {}): Promise<ModelMixResult> {
         validateProviderExecution(this, { config, options, signal });
-        const generateContentApi = options.stream ? 'streamGenerateContent' : 'generateContent';
+        const generateContentApi = options.stream ? 'streamGenerateContent?alt=sse&' : 'generateContent?';
 
-        const fullUrl = `${this.config.url}/${options.model}:${generateContentApi}?key=${this.config.apiKey}`;
+        const fullUrl = `${this.config.url}/${options.model}:${generateContentApi}key=${this.config.apiKey}`;
 
 
         const content = config.system;
@@ -199,7 +201,12 @@ export class MixGoogle extends MixCustom {
             }
 
             if (options.stream) {
-                throw new Error('Stream is not supported for Gemini');
+                return await this.processStream(await fetchStreamResponse(fullUrl, {
+                    method: 'POST',
+                    headers: this.headers,
+                    body: JSON.stringify(payload),
+                    signal
+                }));
             } else {
                 return this.processResponse(await fetchJsonResponse(fullUrl, {
                     method: 'POST',
@@ -226,6 +233,25 @@ export class MixGoogle extends MixCustom {
             tokens: MixGoogle.extractTokens(response.data),
             response: response.data
         }
+    }
+
+    async processStream(
+        response: { data: Readable },
+        onStream?: StreamCallback | null
+    ): Promise<ModelMixResult> {
+        const result = await super.processStream(response, onStream);
+        const chunks = result.response as ProviderJson[];
+        // Gemini sends each function call whole, in its own chunk.
+        const toolCalls = chunks.flatMap(chunk => MixGoogle.extractToolCalls(chunk));
+        assertUsableResponse(chunks.at(-1), result.message, toolCalls);
+        if (!chunks.some(chunk => chunk.candidates?.[0]?.finishReason)) {
+            throw MixCustom.responseError(chunks.at(-1), 'Provider stream ended without completing.');
+        }
+        return { ...result, toolCalls };
+    }
+
+    extractDelta(data: unknown): string {
+        return MixGoogle.extractMessage(data) ?? '';
     }
 
     static extractToolCalls(data: unknown): ToolCall[] {
