@@ -136,3 +136,7 @@ demo/jailbreak.js
 /demo/results
 /.pnpm-store/
 /plugins/rlm/
+
+# Development configuration
+bun.lock
+bunfig.toml

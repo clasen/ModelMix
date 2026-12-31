@@ -1,6 +1,10 @@
 const { expect } = require('chai');
 const { ModelMix, MixOpenAI, MixAnthropic } = require('../dist/index.js');
 const nock = require('nock');
+const { setDefaultTimeout } = require('bun:test');
+
+// Real API calls need more time than the mocked suites
+setDefaultTimeout(30000);
 
 const blueSquareBase64 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGQAAABkCAMAAABHPGVmAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAyhpVFh0WE1MOmNvbS5hZG9iZS54bXAAAAAAADw/eHBhY2tldCBiZWdpbj0i77u/IiBpZD0iVzVNME1wQ2VoaUh6cmVTek5UY3prYzlkIj8+IDx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IkFkb2JlIFhNUCBDb3JlIDkuMS1jMDAzIDc5Ljk2OTBhODdmYywgMjAyNS8wMy8wNi0yMDo1MDoxNiAgICAgICAgIj4gPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4gPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIgeG1sbnM6eG1wPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvIiB4bWxuczp4bXBNTT0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL21tLyIgeG1sbnM6c3RSZWY9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9zVHlwZS9SZXNvdXJjZVJlZiMiIHhtcDpDcmVhdG9yVG9vbD0iQWRvYmUgUGhvdG9zaG9wIDI2LjkgKE1hY2ludG9zaCkiIHhtcE1NOkluc3RhbmNlSUQ9InhtcC5paWQ6REM2QzQ3NEQ2Q0I5MTFGMDlBRTVGQzcwQjMyMkY4MDciIHhtcE1NOkRvY3VtZW50SUQ9InhtcC5kaWQ6REM2QzQ3NEU2Q0I5MTFGMDlBRTVGQzcwQjMyMkY4MDciPiA8eG1wTU06RGVyaXZlZEZyb20gc3RSZWY6aW5zdGFuY2VJRD0ieG1wLmlpZDpEQzZDNDc0QjZDQjkxMUYwOUFFNUZDNzBCMzIyRjgwNyIgc3RSZWY6ZG9jdW1lbnRJRD0ieG1wLmRpZDpEQzZDNDc0QzZDQjkxMUYwOUFFNUZDNzBCMzIyRjgwNyIvPiA8L3JkZjpEZXNjcmlwdGlvbj4gPC9yZGY6UkRGPiA8L3g6eG1wbWV0YT4gPD94cGFja2V0IGVuZD0iciI/PvArxh0AAAAGUExURQAA/wAAAHtivz4AAAAjSURBVHja7MGBAAAAAMOg+VNf4QBVAQAAAAAAAAAAAI8JMAAndAABi7SX2gAAAABJRU5ErkJggg==';
 
@@ -10,11 +14,8 @@ const setup = {
 };
 
 describe('Live Integration Tests', function () {
-    // Increase timeout for real API calls
-    this.timeout(30000);
-    
     // Ensure nock doesn't interfere with live tests but restore it after
-    before(() => {
+    beforeAll(() => {
         nock.restore();
         nock.cleanAll();
     });
@@ -24,7 +25,7 @@ describe('Live Integration Tests', function () {
         nock.cleanAll();
     });
     
-    after(() => {
+    afterAll(() => {
         // Re-activate nock for subsequent tests
         nock.activate();
     });
@@ -279,8 +280,6 @@ describe('Live Integration Tests', function () {
     describe('Token Usage Tracking', function () {
 
         it('should track tokens in OpenAI response', async function () {
-            this.timeout(30000);
-
             const model = ModelMix.new()
                 .gpt56luna()
                 .addText('Say hi');
@@ -304,8 +303,6 @@ describe('Live Integration Tests', function () {
         });
 
         it('should track tokens in Anthropic response', async function () {
-            this.timeout(30000);
-
             const model = ModelMix.new()
                 .haiku45()
                 .addText('Say hi');
@@ -324,8 +321,6 @@ describe('Live Integration Tests', function () {
         });
 
         it('should track tokens in Google Gemini response', async function () {
-            this.timeout(30000);
-
             const model = ModelMix.new()
                 .gemini38flash()
                 .addText('Say hi');
@@ -344,8 +339,6 @@ describe('Live Integration Tests', function () {
         });
 
         it('should accumulate tokens across conversation turns', async function () {
-            this.timeout(60000);
-
             const conversation = ModelMix.new({ config: { max_history: 10 } })
                 .gpt56luna();
 
@@ -366,11 +359,9 @@ describe('Live Integration Tests', function () {
             // Verify both results have valid token counts
             expect(result1.tokens.total).to.equal(result1.tokens.input + result1.tokens.output + result1.tokens.thinking);
             expect(result2.tokens.total).to.be.greaterThan(0);
-        });
+        }, 60000);
 
         it('should track tokens with JSON responses', async function () {
-            this.timeout(30000);
-
             const model = ModelMix.new()
                 .gpt56luna()
                 .addText('Return a simple greeting');
@@ -385,8 +376,6 @@ describe('Live Integration Tests', function () {
         });
 
         it('should have consistent token format across providers', async function () {
-            this.timeout(90000);
-
             const providers = [
                 { name: 'OpenAI', create: (m) => m.gpt56luna() },
                 { name: 'Anthropic', create: (m) => m.haiku45() },
@@ -411,7 +400,7 @@ describe('Live Integration Tests', function () {
                 expect(result.tokens.output, `${provider.name} output should be > 0`).to.be.greaterThan(0);
                 expect(result.tokens.total, `${provider.name} total should be > 0`).to.be.greaterThan(0);
             }
-        });
+        }, 90000);
 
     });
 

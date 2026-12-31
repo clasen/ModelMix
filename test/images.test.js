@@ -31,7 +31,6 @@ describe('Image Processing and Multimodal Support Tests', () => {
 
         beforeEach(() => {
             model = ModelMix.new({
-                config: { debug: false },
                 config: { max_history }
             });
         });

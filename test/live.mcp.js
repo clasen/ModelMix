@@ -1,6 +1,10 @@
 const { expect } = require('chai');
 const { ModelMix } = require('../dist/index.js');
 const nock = require('nock');
+const { setDefaultTimeout } = require('bun:test');
+
+// Real API calls need more time than the mocked suites
+setDefaultTimeout(60000);
 
 // Note: This test file makes real API calls and disables nock locally
 
@@ -39,11 +43,8 @@ async function withRetry(task, { retries = 2, baseDelayMs = 1000 } = {}) {
 }
 
 describe('Live MCP Integration Tests', function () {
-    // Increase timeout for real API calls
-    this.timeout(60000);
-    
     // Ensure nock doesn't interfere with live tests
-    before(() => {
+    beforeAll(() => {
         nock.restore();
         nock.cleanAll();
     });
@@ -53,7 +54,7 @@ describe('Live MCP Integration Tests', function () {
         nock.cleanAll();
     });
     
-    after(() => {
+    afterAll(() => {
         // Re-activate nock for subsequent tests
         nock.activate();
     });

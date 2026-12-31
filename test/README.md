@@ -4,7 +4,7 @@ This comprehensive test suite provides complete coverage for the ModelMix librar
 
 ## 🔴 Live Integration Tests
 
-**WARNING**: `live-integration.test.js` makes **REAL API calls** and will incur costs!
+**WARNING**: `live.js` and `live.mcp.js` make **REAL API calls** and will incur costs!
 
 These tests require actual API keys and test the complete integration:
 - Real image processing with multiple providers
@@ -22,10 +22,11 @@ export ANTHROPIC_API_KEY="sk-ant-..."
 export GEMINI_API_KEY="AIza..."
 
 # Run only live integration tests
-npm test -- --grep "Live Integration"
+bun run test:live
+bun run test:live.mcp
 ```
 
-**Note**: Live tests will be skipped automatically if API keys are not available.
+**Note**: Live tests run only through these scripts; `bun test` never includes them.
 
 ## ✅ Completed Test Suites
 
@@ -77,8 +78,7 @@ npm test -- --grep "Live Integration"
 
 ### Core Files
 - `test/setup.js` - Global test configuration
-- `test/mocha.opts` - Mocha options
-- `test/test-runner.js` - Execution script
+- `bunfig.toml` - Preloads the setup file
 - `test/fixtures/` - Test data
 
 ### Global Utilities
@@ -104,25 +104,17 @@ cp .env.example .env
 ### Testing Commands
 
 ```bash
-# Run all tests
-npm test
+# Run all mocked tests in parallel
+bun run test
 
-# Run specific tests
-npm run test:json
-npm run test:templates
-...
-
-# Run specific file
-npm test test/json.test.js
+# Run the suites whose path matches
+bun test json
 
 # Run in watch mode
-npm run test:watch
-
-# Run custom runner
-node test/test-runner.js
+bun test --watch
 
 # Debug mode (shows console.log)
-DEBUG_TESTS=true npm test
+DEBUG_TESTS=true bun run test
 ```
 
 ## 📊 Test Status

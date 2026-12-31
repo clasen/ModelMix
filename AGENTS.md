@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-ModelMix is a TypeScript Node.js library, published as compiled CommonJS, for LLM providers, fallback chains, rate limiting, templates, multimodal requests, and MCP tools. Node is not pinned; the root uses pnpm, and `tsc` compiles `src/` to `dist/`.
+ModelMix is a TypeScript Node.js library, published as compiled CommonJS, for LLM providers, fallback chains, rate limiting, templates, multimodal requests, and MCP tools. Consumers run it on Node or Bun; the repository itself is developed with Bun.
 
 ## Project Structure & Module Organization
 
@@ -10,22 +10,21 @@ ModelMix is a TypeScript Node.js library, published as compiled CommonJS, for LL
 - `src/lib/providers/` holds the `Mix*` provider classes, which never depend on `ModelMix`. Providers declare `static apiKeyEnv`, `apiKeyName`, and `family`.
 - `src/lib/model-registry.ts` is the single source for model shortcuts, their provider routes, and `mix` defaults; `src/index.ts` generates the fluent methods and `chain()` validates against it.
 - Helper modules in `src/` isolate effort mapping, schemas, HTTP, multipart, and MCP behavior; `src/lib/` holds the remaining internals (API key checks, debug formatting, templates, token usage).
-- `test/*.test.js` contains Mocha suites that run against `dist/`; fixtures and setup live under `test/`. Plugins under `plugins/` are still JavaScript.
+- `test/*.test.js` contains `bun test` suites that run against `dist/`; `test/live*.js` call real providers and only run by explicit path; fixtures and setup live under `test/`. Plugins under `plugins/` are still JavaScript.
 - `dist/` is generated and ignored by git; `.npmignore` keeps it in the published package.
 - `demo/` holds examples and a separate npm manifest; `skills/modelmix/` contains the published skill.
-- `node_modules/` is generated and ignored. Update `pnpm-lock.yaml` only through pnpm.
+- `node_modules/` is generated and ignored. Update `bun.lock` only through Bun.
 
 ## Build, Test, and Development Commands
 
-- `pnpm install` installs locked root dependencies.
-- `pnpm run build` compiles `src/` with `tsc`; every test script builds first.
-- `pnpm test` runs the complete Mocha suite with shared setup.
-- `pnpm run test:offline` runs the main mocked regressions without intentional live-provider coverage.
-- `pnpm run test:bun` runs the same offline regressions on the Bun runtime.
-- `pnpm run test:templates`, `pnpm run test:fallback`, and `pnpm run test:watch` support focused development.
-- `pnpm run test:live` and `pnpm run test:live.mcp` require real credentials, may incur costs, and must be reported separately.
+- `bun install` installs locked root dependencies.
+- `bun run build` typechecks `src/` and compiles it to `dist/`. Relative imports stay external so each source file gets its own CommonJS module; `plugins/` and consumers load some of them directly.
+- `bun run test` builds and runs every mocked suite in parallel, without live-provider coverage.
+- `bun test fallback` runs the suites whose path matches; add `--watch` to re-run when a suite or `dist/` changes, and run `bun run build` after editing `src/`. `test/setup.js` builds before the first run.
+- `bun check` typechecks, `bun lint` lints, and `bun fmt` formats; settings live in `bunfig.toml`. The existing code is not formatted yet, so do not run `bun fmt` over files a task does not touch.
+- `bun run test:live` and `bun run test:live.mcp` require real credentials, may incur costs, and must be reported separately.
 
-No lint or formatter is configured; `pnpm run build` is the typecheck. Do not add tooling or dependencies without approval.
+Do not add tooling or dependencies without approval.
 
 ## Coding Style & Naming Conventions
 
@@ -33,7 +32,7 @@ Use strict TypeScript with ES `import`/`export`, four-space indentation, semicol
 
 ## Testing Guidelines
 
-Use Mocha, Chai, Sinon, and Nock. Name regression files `*.test.js`; reproduce bugs before fixing them. Offline tests must not depend on order or real keys. Prefer instance seams such as `_choiceRandom()` over global stubs.
+Use `bun test`, Chai, Sinon, and Nock. Name regression files `*.test.js`; reproduce bugs before fixing them. Offline tests must not depend on order or real keys. Prefer instance seams such as `_choiceRandom()` over global stubs.
 
 ## Configuration & Security
 

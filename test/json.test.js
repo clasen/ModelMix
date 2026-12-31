@@ -21,12 +21,7 @@ describe('JSON Schema and Structured Output Tests', () => {
 
     describe('JSON response formatting', () => {
         it('infers top-level array results in a TypeScript consumer', () => {
-            const compiler = path.join(path.dirname(require.resolve('typescript/package.json')), 'bin/tsc');
-            execFileSync(process.execPath, [
-                compiler,
-                '--ignoreConfig', '--noEmit', '--strict', '--skipLibCheck', '--module', 'nodenext',
-                '--target', 'es2023', path.join(__dirname, 'fixtures/json-types.ts')
-            ]);
+            execFileSync(process.execPath, ['check', path.join(__dirname, 'fixtures/json-types.ts')]);
         });
 
         it('accepts a direct array for an array example', async () => {

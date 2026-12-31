@@ -5,14 +5,16 @@
  * It runs before each test suite and sets up the testing environment.
  */
 
-// Load .env file if present (native Node.js, no dotenv dependency required)
-try { process.loadEnvFile(); } catch {}
-
-// Set dummy environment variables for testing to prevent library errors
-
+const { execFileSync } = require('node:child_process');
+const { setDefaultTimeout } = require('bun:test');
 const chai = require('chai');
 const sinon = require('sinon');
 const nock = require('nock');
+
+// Suites run against dist/. Parallel workers share it, so `bun run test` builds before starting them.
+if (!process.env.BUN_TEST_WORKER_ID) {
+    execFileSync(process.execPath, ['run', 'build'], { stdio: 'inherit' });
+}
 
 // Set up chai
 chai.config.includeStack = true;
@@ -20,6 +22,7 @@ chai.config.showDiff = true;
 
 // Global test timeout
 const TIMEOUT = 10000;
+setDefaultTimeout(TIMEOUT);
 
 // Set dummy environment variables for testing to prevent library initialization errors
 process.env.ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY || 'sk-ant-test-dummy-key-for-testing-purposes';

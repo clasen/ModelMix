@@ -56,40 +56,39 @@
     "bottleneck": "^2.19.5",
     "ejs": "6.0.1",
     "file-type": "^21.3.4",
-    "js-yaml": "4.3.2",
+    "js-yaml": "4.3.3",
     "lemonlog": "^1.2.2",
-    "ws": "^8.23.1"
+    "ws": "^8.23.4"
   },
   "devDependencies": {
     "@types/ejs": "^3.1.5",
     "@types/node": "^26.6.6",
     "@types/ws": "^8.18.2",
     "chai": "^5.3.3",
-    "mocha": "^11.7.6",
     "nock": "^14.0.16",
-    "sinon": "^21.1.2",
-    "typescript": "^7.0.2"
+    "sinon": "^21.1.2"
   },
   "scripts": {
-    "build": "tsc",
-    "test": "tsc && mocha test/**/*.js --timeout 10000 --require test/setup.js",
-    "test:watch": "tsc && mocha test/**/*.js --watch --timeout 10000 --require test/setup.js",
-    "test:json": "tsc && mocha test/json.test.js --timeout 10000 --require test/setup.js",
-    "test:fallback": "tsc && mocha test/fallback.test.js --timeout 10000 --require test/setup.js",
-    "test:templates": "tsc && mocha test/templates.test.js --timeout 10000 --require test/setup.js",
-    "test:images": "tsc && mocha test/images.test.js --timeout 10000 --require test/setup.js",
-    "test:bottleneck": "tsc && mocha test/bottleneck.test.js --timeout 10000 --require test/setup.js",
-    "test:live": "tsc && mocha test/live.test.js --timeout 10000 --require test/setup.js",
-    "test:live.mcp": "tsc && mocha test/live.mcp.js --timeout 60000 --require test/setup.js",
-    "test:tokens": "tsc && mocha test/tokens.test.js --timeout 10000 --require test/setup.js",
-    "test:plugins": "tsc && mocha test/plugins.test.js --timeout 10000 --require test/setup.js",
-    "test:skills": "tsc && mocha plugins/skills/test/**/*.test.js --timeout 10000 --require test/setup.js",
-    "test:benchmark": "tsc && mocha plugins/benchmark/test/**/*.test.js --timeout 10000 --require test/setup.js",
-    "test:rlm": "tsc && mocha plugins/rlm/test/**/*.test.js --timeout 10000 --require test/setup.js",
-    "test:dataset": "tsc && mocha plugins/dataset/test/**/*.test.js --timeout 10000 --require test/setup.js",
-    "test:bun": "bun --bun run test:offline",
-    "test:offline": "tsc && mocha test/abort.test.js test/execution.test.js test/model-registry.test.js test/model-chain.test.js test/json.test.js test/fallback.test.js test/templates.test.js test/images.test.js test/audio.test.js test/bottleneck.test.js test/tokens.test.js test/history.test.js test/anthropic.test.js test/effort.test.js test/grok.test.js test/google.test.js test/moderation.test.js test/plugins.test.js plugins/skills/test/**/*.test.js plugins/benchmark/test/**/*.test.js plugins/rlm/test/**/*.test.js plugins/dataset/test/**/*.test.js --timeout 10000 --require test/setup.js",
-    "prepublishOnly": "pnpm run build"
+    "build": "bun build $(find src -name '*.ts' ! -name '*.d.ts') --root=src --outdir=dist --format=cjs --target=node --packages=external --external './*' --external '../*' --dts",
+    "test": "bun run build && bun test --parallel",
+    "test:live": "bun test ./test/live.js",
+    "test:live.mcp": "bun test ./test/live.mcp.js",
+    "prepublishOnly": "bun run build"
   },
-  "packageManager": "pnpm@12.10.0"
+  "packageManager": "bun@1.5.0",
+  "workspaces": [
+    "plugins/*"
+  ],
+  "overrides": {
+    "diff": "8.0.4",
+    "fast-uri": "3.1.9",
+    "hono": "4.13.28",
+    "ip-address": "10.7.4",
+    "js-yaml": "4.3.3",
+    "qs": "6.16.1",
+    "proxy-addr@>=2.0.0 <2.0.8": "2.0.8",
+    "body-parser@>=2.0.0 <2.4.0": "2.4.0",
+    "zod@>=4.0.0 <4.6.6": "4.6.6",
+    "@hono/node-server@>=2.0.0 <2.1.6": "2.1.6"
+  }
 }
