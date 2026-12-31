@@ -182,20 +182,20 @@ describe('Live Integration Tests', function () {
     describe('Additional Model Tests', function () {
 
         const grokSeriesTests = [
-            { name: 'Grok 4.6', factory: (m) => m.grok46(), token: 'grok46' }
+            { name: 'Grok 4.6', factory: (m) => m.grok46() }
         ];
 
         for (const grokModel of grokSeriesTests) {
             it(`should work with ${grokModel.name} model`, async function () {
                 const model = grokModel.factory(ModelMix.new(setup));
 
-                model.addText(`Say "${grokModel.token} test successful" and nothing else.`);
+                model.addText('What is the capital of France? Answer in one word only.');
 
                 const response = await model.message();
                 console.log(`${grokModel.name} response: ${response}`);
 
                 expect(response).to.be.a('string');
-                expect(response.toLowerCase()).to.include(`${grokModel.token} test successful`);
+                expect(response.toLowerCase()).to.include('paris');
             });
         }
 
